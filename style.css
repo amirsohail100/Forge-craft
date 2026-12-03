@@ -6,12 +6,16 @@ html,body{height:100%;overflow:hidden;background:#87ceeb;font-family:"Trebuchet 
 #cross:before{left:9px;top:0;width:2px;height:20px}
 #cross:after{top:9px;left:0;height:2px;width:20px}
 #hud{position:fixed;left:10px;top:10px;color:#fff;font-size:13px;text-shadow:1px 1px 0 #000;pointer-events:none}
-#hotbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:rgba(0,0,0,.55);border:3px solid #222}
-.slot{width:52px;height:52px;border:3px solid #555;background:#3a3a3a;display:flex;align-items:center;justify-content:center}
+#hotbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:3px;padding:4px;background:rgba(0,0,0,.55);border:3px solid #222;z-index:5}
+.slot{width:50px;height:50px;border:3px solid #555;background:#3a3a3a;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .slot.on{border-color:#fff;background:#666}
 .slot i{width:32px;height:32px;image-rendering:pixelated;background-repeat:no-repeat}
-#menu{position:fixed;inset:0;background:rgba(0,0,0,.6);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;text-align:center;padding:20px}
-#menu h1{font-size:56px;letter-spacing:4px;text-shadow:4px 4px 0 #2f6b1e;color:#8bd45a}
-#menu .start{font-size:22px;padding:10px 22px;border:3px solid #fff;background:#4a8f2a}
-#menu ul{list-style:none;line-height:2;font-size:15px}
-#menu b{background:#222;padding:2px 7px;border:1px solid #777}
+#inv{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:4}
+.panel{background:#c6c6c6;border:4px solid #222;padding:18px 22px;color:#222;text-align:center}
+.panel p{font-size:13px;margin:6px 0 12px}
+#pal{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:360px}
+#pal .slot{background:#8b8b8b;border-color:#444}
+#pause{position:fixed;inset:0;background:rgba(0,0,0,.6);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:6}
+#pause h1{font-size:48px;color:#8bd45a;text-shadow:4px 4px 0 #2f6b1e}
+#pause button{font:inherit;font-size:22px;padding:10px 30px;border:3px solid #fff;background:#4a8f2a;color:#fff;cursor:pointer}
+#pause a{color:#cde;font-size:15px}
