@@ -4,24 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quadra Blocks</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-<div id="game"></div>
-<div id="cross"></div>
-<div id="hud">XYZ: <span id="pos"></span> | FPS: <span id="fps"></span> | <span id="mode">Walk</span></div>
-<div id="hotbar"></div>
-<div id="menu">
+<main>
   <h1>Quadra Blocks</h1>
-  <p class="start">Click karke khelna shuru karo</p>
+  <p class="sub">Apna khud ka block world</p>
+  <label>World seed <input id="seed" placeholder="khali chhodo = random"></label>
+  <label>Render distance
+    <select id="rd"><option value="4">4 chunks (halka)</option><option value="6" selected>6 chunks</option><option value="8">8 chunks</option><option value="10">10 chunks (bhaari)</option></select>
+  </label>
+  <button id="play">Khelo</button>
   <ul>
-    <li><b>W A S D</b> chalo &nbsp; <b>Space</b> kudo &nbsp; <b>Ctrl</b> daudo</li>
-    <li><b>Left click</b> block todo &nbsp; <b>Right click</b> block rakho</li>
-    <li><b>1-7</b> ya <b>scroll</b> block chuno</li>
-    <li><b>F</b> fly mode (Space upar, Shift neeche) &nbsp; <b>Esc</b> pause</li>
+    <li><b>WASD</b> chalo, <b>Space</b> kudo, <b>Ctrl</b> daudo, <b>F</b> fly</li>
+    <li><b>Left click</b> todo / maaro, <b>Right click</b> rakho</li>
+    <li><b>1-9</b> ya scroll hotbar, <b>E</b> inventory, <b>R</b> offhand swap</li>
   </ul>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="app.js"></script>
+</main>
+<div class="ground"></div>
+<script>
+document.getElementById('play').onclick=()=>{
+  const s=encodeURIComponent(document.getElementById('seed').value.trim());
+  location.href='game.html?seed='+s+'&rd='+document.getElementById('rd').value;
+};
+</script>
 </body>
 </html>
