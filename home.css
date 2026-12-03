@@ -1,13 +1,21 @@
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;font-family:"Trebuchet MS",Verdana,sans-serif;color:#fff}
-body{background:linear-gradient(#6fb3e6,#bfe3f7);display:flex;flex-direction:column}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
-h1{font-size:clamp(40px,9vw,88px);letter-spacing:4px;color:#8fd65c;text-shadow:0 4px 0 #3d7a24,0 8px 0 #2b5718,6px 12px 0 rgba(0,0,0,.25)}
-.sub{font-size:18px;color:#1d3b52;margin-bottom:6px}
-label{display:flex;gap:10px;align-items:center;color:#10293b;font-weight:bold}
-input,select{padding:8px 10px;border:3px solid #333;background:#f4f4f4;font:inherit;min-width:200px}
-button{margin-top:6px;padding:14px 56px;font-size:24px;font-weight:bold;color:#fff;background:#4a9a2a;border:4px solid #1f4a10;box-shadow:inset 0 -6px 0 #357a1c;cursor:pointer}
-button:hover{background:#58b034}
-ul{list-style:none;line-height:2;font-size:14px;color:#10293b}
-b{background:#222;color:#fff;padding:2px 7px}
-.ground{height:22vh;border-top:28px solid #5fae38;background:conic-gradient(#86603c 25%,#7a5636 0 50%,#86603c 0 75%,#7a5636 0) 0 0/40px 40px}
+html,body{height:100%;overflow:hidden;background:#111;font-family:"Trebuchet MS",Verdana,sans-serif;color:#fff}
+#bg{position:fixed;left:0;top:0;height:100%;width:auto;aspect-ratio:4/1;image-rendering:pixelated;filter:blur(1.5px) brightness(.75);animation:pan 90s linear infinite}
+@keyframes pan{to{transform:translateX(-50%)}}
+.vig{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.7))}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.screen.on{display:flex}
+.logo{position:relative;text-align:center;font:900 clamp(44px,9vw,92px)/.95 "Courier New",monospace;letter-spacing:.05em;color:#b4b4b4;margin-bottom:34px;
+ text-shadow:1px 1px 0 #222,2px 2px 0 #222,3px 3px 0 #222,4px 4px 0 #222,5px 5px 0 #222,6px 6px 0 #111,-1px -1px 0 #5a5a5a}
+.ed{display:block;font:italic bold 16px "Trebuchet MS",sans-serif;letter-spacing:.2em;color:#e8e8e8;text-shadow:2px 2px 0 #222;margin-top:6px}
+.splash{position:absolute;right:-8%;bottom:6%;font:bold 18px "Trebuchet MS",sans-serif;font-style:normal;letter-spacing:0;color:#ff0;text-shadow:2px 2px 0 #3f3f00;transform:rotate(-18deg);animation:pls 1s ease-in-out infinite alternate;white-space:nowrap}
+@keyframes pls{to{transform:rotate(-18deg) scale(1.12)}}
+.mb{display:block;width:min(400px,80vw);height:40px;font:inherit;font-size:16px;color:#fff;text-shadow:2px 2px 0 #3f3f3f;background:#8b8b8b;border:2px solid #000;box-shadow:inset 2px 2px 0 #c6c6c6,inset -2px -2px 0 #555;cursor:pointer}
+.mb:hover:not(:disabled){background:#6e78b8;outline:2px solid #fff}
+.mb:disabled{color:#a0a0a0;text-shadow:none;cursor:default}
+.row{display:flex;gap:8px;margin-top:10px;width:min(400px,80vw)}
+.half{width:50%}
+h2{font-weight:normal;font-size:20px;text-shadow:2px 2px 0 #333;margin-bottom:10px}
+label{font-size:13px;color:#ddd}
+.inp{background:#000;color:#fff;text-align:left;padding:0 10px;cursor:text;border-color:#aaa;box-shadow:none}
+footer{position:fixed;left:8px;right:8px;bottom:6px;display:flex;justify-content:space-between;font-size:12px;text-shadow:1px 1px 0 #000}
