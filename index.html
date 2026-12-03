@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,26 +7,46 @@
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
-<main>
-  <h1>Quadra Blocks</h1>
-  <p class="sub">Apna khud ka block world</p>
-  <label>World seed <input id="seed" placeholder="khali chhodo = random"></label>
-  <label>Render distance
-    <select id="rd"><option value="4">4 chunks (halka)</option><option value="6" selected>6 chunks</option><option value="8">8 chunks</option><option value="10">10 chunks (bhaari)</option></select>
-  </label>
-  <button id="play">Khelo</button>
-  <ul>
-    <li><b>WASD</b> chalo, <b>Space</b> kudo, <b>Ctrl</b> daudo, <b>F</b> fly</li>
-    <li><b>Left click</b> todo / maaro, <b>Right click</b> rakho</li>
-    <li><b>1-9</b> ya scroll hotbar, <b>E</b> inventory, <b>R</b> offhand swap</li>
-  </ul>
-</main>
-<div class="ground"></div>
+<canvas id="bg"></canvas><div class="vig"></div>
+<div id="main" class="screen on">
+  <div class="logo">QUADRA<br>BLOCKS<span class="ed">BROWSER EDITION</span><em id="splash" class="splash"></em></div>
+  <button class="mb" id="sp">Singleplayer</button>
+  <button class="mb" disabled>Multiplayer</button>
+  <button class="mb" disabled>Quadra Realms</button>
+  <div class="row"><button class="mb half" id="op">Options...</button><button class="mb half" id="qt">Quit Game</button></div>
+</div>
+<div id="world" class="screen">
+  <h2>Create New World</h2>
+  <label>World Seed (leave blank for random)</label>
+  <input id="seed" class="mb inp" maxlength="30">
+  <button class="mb" id="play">Create New World</button>
+  <button class="mb" id="b1">Cancel</button>
+</div>
+<div id="opts" class="screen">
+  <h2>Options</h2>
+  <button class="mb" id="rdb"></button>
+  <button class="mb" id="b2">Done</button>
+</div>
+<footer><span>Quadra Blocks v0.3</span><span>Made by Quadra</span></footer>
 <script>
-document.getElementById('play').onclick=()=>{
-  const s=encodeURIComponent(document.getElementById('seed').value.trim());
-  location.href='game.html?seed='+s+'&rd='+document.getElementById('rd').value;
-};
+const $=id=>document.getElementById(id);
+const SPL=['Build your own!','Blocks everywhere!','Made with Three.js!','Dig deeper!','Pigs are peaceful!','Also try swimming!'];
+$('splash').textContent=SPL[Math.random()*SPL.length|0];
+// pixel panorama (own art, tiles every 200px)
+{const c=$('bg'),g=c.getContext('2d');c.width=400;c.height=100;
+ const sky=g.createLinearGradient(0,0,0,70);sky.addColorStop(0,'#3d5a9c');sky.addColorStop(1,'#f0b48a');g.fillStyle=sky;g.fillRect(0,0,400,100);
+ const hh=x=>56+Math.round(Math.sin(x/200*6.2832*3)*6+Math.sin(x/200*6.2832*8)*3);
+ for(let x=0;x<400;x++){const h=hh(x);g.fillStyle='#4a8f3a';g.fillRect(x,h,1,3);g.fillStyle='#7a5636';g.fillRect(x,h+3,1,9);g.fillStyle='#777';g.fillRect(x,h+12,1,40);}
+ for(const tx of [18,57,96,133,170]){for(const o of [0,200]){const x=tx+o,h=hh(x);g.fillStyle='#5b3d1e';g.fillRect(x,h-9,2,9);g.fillStyle='#2f7a2a';g.fillRect(x-3,h-15,8,7);g.fillStyle='#3d9a35';g.fillRect(x-2,h-17,6,3);}}}
+// screens
+const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+const RDS=[4,6,8,10,12];let rd=+localStorage.getItem('qb_rd')||6;
+const rdTxt=()=>$('rdb').textContent='Render Distance: '+rd+' chunks';rdTxt();
+$('sp').onclick=()=>show('world');$('b1').onclick=()=>show('main');
+$('op').onclick=()=>show('opts');$('b2').onclick=()=>show('main');
+$('rdb').onclick=()=>{rd=RDS[(RDS.indexOf(rd)+1)%RDS.length];localStorage.setItem('qb_rd',rd);rdTxt();};
+$('qt').onclick=()=>{window.close();location.href='about:blank';};
+$('play').onclick=()=>{location.href='game.html?seed='+encodeURIComponent($('seed').value.trim())+'&rd='+rd;};
 </script>
 </body>
 </html>
