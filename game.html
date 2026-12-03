@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,16 +8,32 @@
 </head>
 <body>
 <div id="game"></div>
+<div id="uw"></div>
 <div id="cross"></div>
-<div id="hud">XYZ: <span id="pos"></span> | FPS: <span id="fps"></span> | Time: <span id="clock"></span> | <span id="mode">Walk</span></div>
+<div id="hud">XYZ: <span id="pos"></span> | FPS: <span id="fps"></span> | Time: <span id="clock"></span> | <span id="mode">Walk</span> | [V] Camera</div>
 <div id="hotbar"></div>
 <div id="inv">
-  <div class="panel"><h2>Inventory</h2><p>Block chuno, woh selected hotbar slot mein jayega</p><div id="pal"></div></div>
+  <div class="tabs"><button class="on" data-t="0">Inventory</button><button data-t="1">Building Blocks</button></div>
+  <div class="win" id="w0">
+    <div class="top">
+      <div class="col" id="armor"></div>
+      <div class="pvbox"><canvas id="pv" width="32" height="48"></canvas><div id="offh"></div></div>
+      <div class="craft"><span>Crafting</span><div class="c"><div class="g2" id="g2"></div><b>&rarr;</b><div id="outs"></div></div></div>
+    </div>
+    <div class="grid" id="store"></div>
+    <div class="grid hrow" id="hrow0"></div>
+  </div>
+  <div class="win" id="w1" style="display:none">
+    <span class="ttl">Building Blocks</span>
+    <div class="grid" id="pal"></div>
+    <div class="grid hrow" id="hrow1"></div>
+  </div>
 </div>
 <div id="pause">
-  <h1>Pause</h1>
-  <button id="resume">Wapas khelo</button>
-  <a href="index.html">Home page</a>
+  <h2>Game Menu</h2>
+  <button id="resume" class="mb">Back to Game</button>
+  <button id="camBtn" class="mb">Camera: First Person</button>
+  <a href="index.html" class="mb">Save and Quit to Title</a>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="app.js"></script>
