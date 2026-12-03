@@ -1,9 +1,12 @@
 Quadra Blocks - structure
-index.html : page, HUD, menu
-style.css  : UI styling
-app.js     : world, atlas textures, chunk meshing, player physics, raycast, input
+index.html : home / menu page (seed, render distance, Play)
+game.html  : game page (HUD, hotbar, inventory, pause)
+style.css  : game UI styling      home.css : home page styling
+app.js     : chunks, terrain, meshing, physics, hands, mobs, day-night, input
 
-Done in v0.1:
-[x] procedural terrain + trees  [x] own generated texture atlas
-[x] face-culled chunk meshes    [x] walk/jump/sprint/fly + collision
-[x] break/place blocks          [x] hotbar (7 blocks)
+v0.2 done:
+[x] safe spawn (grass, no trees)   [x] infinite chunks + unload (edits kept in session)
+[x] separate home page             [x] 3D held block, main hand + offhand (R swap)
+[x] inventory (E)                  [x] day-night + sun/moon
+[x] pig + sheep, hit/knockback     [x] mining crack + particles, hand swing on place
+Next: reference images restyle, survival inventory, saving, water, more mobs
