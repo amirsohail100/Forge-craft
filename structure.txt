@@ -1,12 +1,15 @@
-Quadra Blocks - structure (v0.3)
-index.html : title screen (Singleplayer > Create New World, Options, Quit) + pixel panorama
+Quadra Blocks - structure (v0.4)
+index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
 home.css   : title screen styling
-game.html  : game page (HUD, hotbar, inventory window, Game Menu)
+game.html  : game page (HUD, hearts, hotbar, inventory window, Game Menu)
 style.css  : game UI styling
-app.js     : chunks, terrain + water, meshing, physics + swimming, hands, third-person body, mobs, day-night, inventory, input
+app.js     : biomes + terrain + water, chunks, meshing, physics, hands, mobs (pig, sheep, zombie), day-night, inventory, survival health
 
-v0.3 done:
-[x] lakes with water + swimming + underwater tint   [x] mobs flee when hit
-[x] arm pivots at shoulder (no detached hand); offhand shows item only; arm hidden when holding item
-[x] title screen / Game Menu / inventory window layouts   [x] camera view (V key or Game Menu button)
-Notes: armor + crafting slots are layout only; water does not flow yet
+v0.4 done:
+[x] backpack removed (hotbar + offhand only)       [x] Creative / Survival chosen at world creation
+[x] difficulty Easy/Normal/Hard (zombie damage + count at night)   [x] own or random seed (shown in Game Menu)
+[x] sea level water everywhere below it            [x] biomes: plains, forest, desert, snow, stone peaks
+[x] blocks: cobblestone, deepslate, bricks, stone bricks, deepslate bricks, sandstone, snow
+[x] survival: hearts, fall damage, regen, drops + stack counts; creative: instant break, fly, unlimited
+[x] held block sits low at screen bottom
+Next: crafting (bricks in survival), chests, hunger, ores
