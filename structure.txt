@@ -1,16 +1,14 @@
-Quadra Blocks - structure (v0.6)
+Quadra Blocks - structure (v0.7)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
 home.css   : title screen styling
-game.html  : game page (HUD bars, hotbar, survival inventory, creative inventory, crafting table, Game Menu)
+game.html  : game page (HUD bars incl. breath, hotbar, inventories, crafting table, Game Menu)
 style.css  : game UI styling
-app.js     : biomes, oceans, terrain, villages + ruins, chunks, physics, hands, mobs, boats, crafting + stacks, day-night, survival (health, hunger, xp)
+app.js     : biomes, oceans, terrain, villages + ruins, chunks, physics, hands, mobs + AI, arrows, explosions, boats, crafting, day-night, survival
 
-v0.6 done:
-[x] game starts without pause menu (click to play; Game Menu only after Esc)
-[x] hunger bar (drain over time, sprint drains faster, starvation, regen needs food), XP bar + level (mob kills)
-[x] food: raw porkchop (pig), raw mutton (sheep), apple (leaves); right-click to eat
-[x] survival inventory: armor, preview, offhand, 2x2 crafting, 27 storage + hotbar
-[x] creative inventory: category tabs, scrolling grid, hotbar, switch to survival layout
-[x] stack handling: left = take/place all, right = take half / place one, drag across slots = split evenly (right-drag = one each)
-[x] crafting table window also shows storage + hotbar
-Next: furnace + cooking + ores, chests, villagers, caves, doors, armor, enchanting
+v0.7 done:
+[x] water: slow swimming, no hopping across rivers (Space = slow rise, W + Space climbs onto the bank)
+[x] breath bar (10 bubbles, 15 s, drowning damage 2/s); creative has no bars
+[x] zombie/skeleton burn in daylight, seek nearest shade or water, but leave shelter to attack a visible player
+[x] new mobs: creeper (fuse, blast destroys blocks + hurts player/mobs), skeleton (arrows, keeps distance), spider (fast, climbs, neutral by day until hit)
+[x] critical hits: attack while falling = x1.5 damage + spark particles
+Next: loot drops (bones, gunpowder, string), bow item, furnace + ores, chests, villagers, armor, caves
