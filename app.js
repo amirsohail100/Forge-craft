@@ -149,7 +149,7 @@ function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=handCam
 addEventListener('resize',resize);resize();
 
 // ---- day-night
-const SKYD=new THREE.Color(0x87ceeb),SKYN=new THREE.Color(0x070b1f),DUSK=new THREE.Color(0xff8a4c);let dayT=.3,underwater=false,daylight=1,wetNow=false,air=10,airT=0;
+const SKYD=new THREE.Color(0x87ceeb),SKYN=new THREE.Color(0x070b1f),DUSK=new THREE.Color(0xff8a4c);let dayT=.3,underwater=false,daylight=1,wetNow=false,air=10,airT=0,swimming=false,lastW=0,swimOff=0;
 function updSky(dt){
   dayT=(dayT+dt/300)%1;const a=(dayT-.25)*Math.PI*2,sh=Math.sin(a),d=Math.min(1,Math.max(.12,sh*1.6+.5));daylight=d;
   const col=SKYN.clone().lerp(SKYD,(d-.12)/.88).lerp(DUSK,Math.max(0,1-Math.abs(sh)*4)*.5);
@@ -188,14 +188,19 @@ let swT=-1,eq=1;const swing=()=>{if(swT<0)swT=0;};
 function animHands(dt,moving,clk){
   const bob=moving&&p.og&&!fly?Math.sin(clk*9)*.012:0;eq=Math.min(1,eq+dt*5);let s=0;
   if(swT>=0){swT+=dt*4;if(swT>=1)swT=-1;else s=Math.sin(swT*Math.PI);}
-  HR.position.set(.55,-.9+bob-(1-eq)*.5,-.3);HR.rotation.set(.2+s*.6,-.1-s*.35,-s*.15);
-  HL.position.set(-.55,-.9+bob-(1-eq)*.5,-.3);HL.rotation.set(.2,.1,0);}
+  const sw=swimming?Math.sin(clk*7):0,sy=swimming?.25:0;HR.position.set(.55-(swimming?.1:0),-.9+bob-(1-eq)*.5+sy,-.3);HR.rotation.set(.2+s*.6+sw*.6,-.1-s*.35-(swimming?.3:0),-s*.15);
+  HL.position.set(-.55+(swimming?.1:0),-.9+bob-(1-eq)*.5+sy,-.3);HL.rotation.set(.2-sw*.6,.1+(swimming?.3:0),0);}
 // ---- third-person body
 const PL=(()=>{const g=new THREE.Group(),bx=(w,h,d,c,x,y,z,pv)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d).translate(0,pv?-h/2:0,0),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);g.add(m);return m;};
   bx(.5,.75,.25,0x2fa7a0,0,1.125,0);bx(.5,.5,.5,0xc98c5c,0,1.75,0);bx(.52,.16,.52,0x4a2a5e,0,1.97,0);bx(.1,.08,.02,0x222222,-.12,1.78,-.26);bx(.1,.08,.02,0x222222,.12,1.78,-.26);
   const o={g,armR:bx(.25,.75,.25,0xc98c5c,.375,1.5,0,1),armL:bx(.25,.75,.25,0xc98c5c,-.375,1.5,0,1),legR:bx(.25,.75,.25,0x3a4fa0,.125,.75,0,1),legL:bx(.25,.75,.25,0x3a4fa0,-.125,.75,0,1)};
   g.visible=false;scene.add(g);return o;})();
-function updPlayer(clk,moving){PL.g.visible=cam>0;if(!cam)return;PL.g.position.set(p.x,p.y,p.z);PL.g.rotation.y=yaw;
+function updPlayer(clk,moving){PL.g.visible=cam>0;if(!cam)return;
+  PL.g.rotation.order='YXZ';PL.g.rotation.y=yaw;
+  if(swimming){PL.g.rotation.x=-Math.PI/2+pitch*.8;const c=new THREE.Vector3(0,1,0).applyEuler(PL.g.rotation);PL.g.position.set(p.x,p.y+.3,p.z).sub(c);
+    const t=clk*6;PL.armR.rotation.x=Math.PI*(.5+.5*Math.sin(t));PL.armL.rotation.x=Math.PI*(.5-.5*Math.sin(t));
+    PL.legR.rotation.x=Math.sin(t*1.6)*.4;PL.legL.rotation.x=-Math.sin(t*1.6)*.4;return;}
+  PL.g.rotation.x=0;PL.g.position.set(p.x,p.y,p.z);
   const a=moving?Math.sin(clk*8)*.7:0;PL.legR.rotation.x=a;PL.legL.rotation.x=-a;PL.armL.rotation.x=a;PL.armR.rotation.x=swT>=0?-1.6*Math.sin(swT*Math.PI):-a;}
 
 // ---- inventory: 0-8 hotbar, 36 offhand (no backpack: storage is for chests); survival uses stack counts
@@ -318,7 +323,7 @@ function drawAir(){const n=Math.ceil(air-.001),k=n+(underwater?'u':'');if(k===ai
 function airStep(dt){if(underwater){air=Math.max(0,air-dt/1.5);if(air<=0){airT-=dt;if(airT<=0){airT=1;hurtP(2);}}}else{air=Math.min(10,air+dt*6);airT=0;}drawAir();}
 if(!SURV)['hearts','hunger','xp','lvl','air'].forEach(id=>$(id).style.display='none');else{drawHearts();drawHunger();drawXP();}
 function hurtP(n){if(!SURV||hurtT>0||n<=0)return;hp=Math.max(0,hp-n);hurtT=.5;regen=0;drawHearts();
-  if(hp<=0){hp=20;hunger=20;air=10;xp=0;lvl=0;drawHunger();drawXP();p.x=SP.x;p.y=SP.y;p.z=SP.z;p.vx=p.vy=p.vz=0;fallY=p.y;
+  if(hp<=0){hp=20;hunger=20;air=10;swimming=false;p.h=1.8;xp=0;lvl=0;drawHunger();drawXP();p.x=SP.x;p.y=SP.y;p.z=SP.z;p.vx=p.vy=p.vz=0;fallY=p.y;
     for(let i=mobs.length-1;i>=0;i--)if(mobs[i].hostile){scene.remove(mobs[i].g);mobs.splice(i,1);}drawHearts();}}
 $('mode').textContent=SURV?'Survival':'Creative';$('seedinfo').textContent='Seed: '+SEEDSTR+' | '+MODE+' | '+DIFF;
 refresh();
@@ -335,6 +340,8 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
 let yaw=0,pitch=0;
 addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.0022;pitch=Math.max(-1.55,Math.min(1.55,pitch-e.movementY*.0022));});
 addEventListener('keydown',e=>{keys[e.code]=true;
+  if(e.code==='KeyW'&&!e.repeat&&locked){const t=performance.now();
+    if(t-lastW<350&&!swimming&&!fly&&!riding&&get(Math.floor(p.x),Math.floor(p.y+1),Math.floor(p.z))===WATER){swimming=true;p.h=.6;p.y+=1.22;swimOff=0;}lastW=t;}
   if(e.code==='KeyE')toggleInv();else if(e.code==='Escape'&&inv)toggleInv();
   if(!locked)return;
   if(e.code==='KeyF'&&!SURV){fly=!fly;p.vy=0;$('mode').textContent=fly?'Creative (Fly)':'Creative';}
@@ -511,9 +518,18 @@ function loop(now){requestAnimationFrame(loop);
   const f=riding?0:(keys.KeyW?1:0)-(keys.KeyS?1:0),s=riding?0:(keys.KeyD?1:0)-(keys.KeyA?1:0),sp=keys.ControlLeft?8:(fly?10:4.5);
   const mx=-Math.sin(yaw)*f+Math.cos(yaw)*s,mz=-Math.cos(yaw)*f-Math.sin(yaw)*s,l=Math.hypot(mx,mz)||1;
   p.vx=mx/l*sp;p.vz=mz/l*sp;if(pk.t>0){pk.t-=dt;p.vx+=pk.x;p.vz+=pk.z;}
-  const fx=Math.floor(p.x),fz=Math.floor(p.z),head=get(fx,Math.floor(p.y+1.62),fz)===WATER,inW=get(fx,Math.floor(p.y+.4),fz)===WATER||(!p.og&&get(fx,Math.floor(p.y-.8),fz)===WATER);underwater=head;wetNow=inW;
+  const fx=Math.floor(p.x),fz=Math.floor(p.z),head=get(fx,Math.floor(p.y+(swimming?.4:1.62)),fz)===WATER,inW=get(fx,Math.floor(p.y+.4),fz)===WATER||(!p.og&&get(fx,Math.floor(p.y-.8),fz)===WATER);underwater=head;wetNow=inW;
+  if(swimming){const bodyW=get(fx,Math.floor(p.y+.1),fz)===WATER,act=keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.Space||keys.ShiftLeft;
+    swimOff=(bodyW&&act)?0:swimOff+dt;
+    if((!bodyW&&swimOff>.25)||swimOff>2.5||fly||riding){swimming=false;p.h=1.8;let n=0;while(hit(p)&&n++<6)p.y+=.25;}}
   if(fly)p.vy=((keys.Space?1:0)-(keys.ShiftLeft?1:0))*sp;
-  else if(inW){p.vx*=.45;p.vz*=.45;p.vy=Math.max(p.vy*(1-3*dt)-6*dt,-3);
+  else if(swimming){const spd=keys.ControlLeft?5.5:4.2,cp=Math.cos(pitch);
+    p.vx=(-Math.sin(yaw)*cp*f+Math.cos(yaw)*s)*spd;p.vz=(-Math.cos(yaw)*cp*f-Math.sin(yaw)*s)*spd;
+    p.vy=Math.sin(pitch)*f*spd+(keys.Space?2.5:0)-(keys.ShiftLeft?2.5:0)-((f||s||keys.Space||keys.ShiftLeft)?0:.4);
+    if(p.y+.4>SEA+1.1&&p.vy>0)p.vy=0;
+    const ax=Math.floor(p.x-Math.sin(yaw)*.7),az=Math.floor(p.z-Math.cos(yaw)*.7);
+    if(f>0&&solid(ax,Math.floor(p.y+.3),az)&&!solid(ax,Math.floor(p.y+1.3),az))p.vy=5.5;}
+  else if(inW){const wf=keys.ControlLeft?.158:.28;p.vx*=wf;p.vz*=wf;p.vy=Math.max(p.vy*(1-3*dt)-6*dt,-3);
     if(keys.Space){p.vy=head?2.4:1.4;const k=keys.KeyW?1:0,ax=Math.floor(p.x-Math.sin(yaw)*.7*k),az=Math.floor(p.z-Math.cos(yaw)*.7*k);
       if(!head&&k&&solid(ax,Math.floor(p.y+.3),az)&&!solid(ax,Math.floor(p.y+1.3),az))p.vy=5.5;}
     if(keys.ShiftLeft)p.vy=-3;}
@@ -522,7 +538,7 @@ function loop(now){requestAnimationFrame(loop);
   if(p.og||inW||fly){const fd=fallY-p.y;if(SURV&&!fly&&!inW&&fd>3.2)hurtP(Math.floor(fd-3));fallY=p.y;}else if(p.y>fallY)fallY=p.y;
   if(riding)stepBoat(dt);
   if(p.y<-20){p.x=SP.x;p.z=SP.z;p.y=SP.y;p.vy=0;}
-  eye.set(p.x,p.y+1.62,p.z);dirV.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+  eye.set(p.x,p.y+(swimming?.4:1.62),p.z);dirV.set(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
   if(cam===0){camera.position.copy(eye);camera.rotation.set(pitch,yaw,0);}
   else{const sg=cam===1?-1:1,r=raycast(eye,dirV.clone().multiplyScalar(sg),4),dd=r?Math.max(.4,r.t-.3):4;
     camera.position.copy(eye).addScaledVector(dirV,sg*dd);camera.rotation.set(sg<0?pitch:-pitch,sg<0?yaw:yaw+Math.PI,0);}
