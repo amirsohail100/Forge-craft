@@ -10,24 +10,37 @@
 <div id="game"></div>
 <div id="uw"></div><div id="hurt"></div><div id="toast"></div>
 <div id="cross"></div>
-<div id="hud">XYZ: <span id="pos"></span> | FPS: <span id="fps"></span> | Time: <span id="clock"></span> | <span id="mode">Walk</span> | [V] Camera</div>
-<div id="hotbar"><div id="hearts"></div></div>
+<div id="hint">Click to play</div>
+<div id="hud">XYZ: <span id="pos"></span> | FPS: <span id="fps"></span> | Time: <span id="clock"></span> | <span id="mode"></span> | [V] Camera</div>
+<div id="hotbar"><div id="hearts"></div><div id="hunger"></div><div id="lvl"></div><div id="xp"><div id="xpf"></div></div></div>
 <div id="inv">
-  <div class="tabs"><button class="on" data-t="0">Inventory</button><button data-t="1">Building Blocks</button></div>
+  <!-- survival inventory -->
   <div class="win" id="w0">
     <div class="top">
       <div class="col" id="armor"></div>
       <div class="pvbox"><canvas id="pv" width="32" height="48"></canvas><div id="offh"></div></div>
       <div class="craft"><span>Crafting</span><div class="c"><div class="g2" id="g2"></div><b>&rarr;</b><div id="outs"></div></div></div>
     </div>
-    
+    <span class="ttl">Inventory</span>
+    <div class="grid" id="store"></div>
     <div class="grid hrow" id="hrow0"></div>
+    <button class="swbtn" id="toCre">Creative Items</button>
   </div>
-  <div class="win" id="w2" style="display:none"><span class="ttl">Crafting</span><div class="c3"><div class="g3" id="g3"></div><b>&rarr;</b><div id="outs3"></div></div><div class="grid hrow" id="hrow2"></div></div>
+  <!-- creative inventory -->
   <div class="win" id="w1" style="display:none">
-    <span class="ttl">Building Blocks</span>
-    <div class="grid" id="pal"></div>
+    <div class="ctabs" id="ctabs"></div>
+    <span class="ttl" id="palTitle"></span>
+    <div class="grid pal" id="pal"></div>
     <div class="grid hrow" id="hrow1"></div>
+    <button class="swbtn" id="toSurv">Survival Inventory</button>
+  </div>
+  <!-- crafting table -->
+  <div class="win" id="w2" style="display:none">
+    <span class="ttl">Crafting</span>
+    <div class="c3"><div class="g3" id="g3"></div><b>&rarr;</b><div id="outs3"></div></div>
+    <span class="ttl">Inventory</span>
+    <div class="grid" id="store2"></div>
+    <div class="grid hrow" id="hrow2"></div>
   </div>
 </div>
 <div id="pause">
