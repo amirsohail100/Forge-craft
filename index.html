@@ -17,8 +17,10 @@
 </div>
 <div id="world" class="screen">
   <h2>Create New World</h2>
-  <label>World Seed (leave blank for random)</label>
+  <label>World Seed (leave blank for a random seed)</label>
   <input id="seed" class="mb inp" maxlength="30">
+  <button class="mb" id="gm"></button>
+  <button class="mb" id="df"></button>
   <button class="mb" id="play">Create New World</button>
   <button class="mb" id="b1">Cancel</button>
 </div>
@@ -46,7 +48,11 @@ $('sp').onclick=()=>show('world');$('b1').onclick=()=>show('main');
 $('op').onclick=()=>show('opts');$('b2').onclick=()=>show('main');
 $('rdb').onclick=()=>{rd=RDS[(RDS.indexOf(rd)+1)%RDS.length];localStorage.setItem('qb_rd',rd);rdTxt();};
 $('qt').onclick=()=>{window.close();location.href='about:blank';};
-$('play').onclick=()=>{location.href='game.html?seed='+encodeURIComponent($('seed').value.trim())+'&rd='+rd;};
+const GM=['survival','creative'],DF=['easy','normal','hard'];let gi=0,di=1;
+const cap=t=>t[0].toUpperCase()+t.slice(1),lab=()=>{$('gm').textContent='Game Mode: '+cap(GM[gi]);$('df').textContent='Difficulty: '+cap(DF[di]);};lab();
+$('gm').onclick=()=>{gi=(gi+1)%2;lab();};$('df').onclick=()=>{di=(di+1)%3;lab();};
+$('play').onclick=()=>{let sd=$('seed').value.trim();if(!sd)sd=String(Math.random()*1e9|0);
+  location.href='game.html?seed='+encodeURIComponent(sd)+'&mode='+GM[gi]+'&diff='+DF[di]+'&rd='+rd;};
 </script>
 </body>
 </html>
