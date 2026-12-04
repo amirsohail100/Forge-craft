@@ -1,15 +1,16 @@
-Quadra Blocks - structure (v0.5)
+Quadra Blocks - structure (v0.6)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
 home.css   : title screen styling
-game.html  : game page (HUD, hearts, hotbar, inventory + crafting table windows, Game Menu)
+game.html  : game page (HUD bars, hotbar, survival inventory, creative inventory, crafting table, Game Menu)
 style.css  : game UI styling
-app.js     : biomes, oceans, terrain, villages + ruins, chunks, physics, hands, mobs, boats, crafting, day-night, survival
+app.js     : biomes, oceans, terrain, villages + ruins, chunks, physics, hands, mobs, boats, crafting + stacks, day-night, survival (health, hunger, xp)
 
-v0.5 done:
-[x] crafting: inventory 2x2 + crafting table 3x3 (right-click table); shaped recipes
-[x] recipes: planks, sticks, table, wood/stone pickaxe, axe, sword, boat, bed
-[x] tools: pickaxe needed for stone-type drops, faster mining with right tool, sword/axe damage
-[x] bed: right-click at night = skip night + set spawn; sheep drop wool
-[x] oceans (deep water) + boat (place on water, ride, pick up)
-[x] villages (well + houses with table and bed) and ruined stone-brick towers
-Next: hunger/food, furnace + ores, chests, villagers, caves, doors, more tools
+v0.6 done:
+[x] game starts without pause menu (click to play; Game Menu only after Esc)
+[x] hunger bar (drain over time, sprint drains faster, starvation, regen needs food), XP bar + level (mob kills)
+[x] food: raw porkchop (pig), raw mutton (sheep), apple (leaves); right-click to eat
+[x] survival inventory: armor, preview, offhand, 2x2 crafting, 27 storage + hotbar
+[x] creative inventory: category tabs, scrolling grid, hotbar, switch to survival layout
+[x] stack handling: left = take/place all, right = take half / place one, drag across slots = split evenly (right-drag = one each)
+[x] crafting table window also shows storage + hotbar
+Next: furnace + cooking + ores, chests, villagers, caves, doors, armor, enchanting
