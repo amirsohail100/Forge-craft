@@ -1,14 +1,13 @@
-Quadra Blocks - structure (v0.7)
+Quadra Blocks - structure (v0.8)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
 home.css   : title screen styling
 game.html  : game page (HUD bars incl. breath, hotbar, inventories, crafting table, Game Menu)
 style.css  : game UI styling
-app.js     : biomes, oceans, terrain, villages + ruins, chunks, physics, hands, mobs + AI, arrows, explosions, boats, crafting, day-night, survival
+app.js     : biomes, oceans, terrain, villages + ruins, chunks, physics + swimming, hands, mobs + AI, arrows, explosions, boats, crafting, day-night, survival
 
-v0.7 done:
-[x] water: slow swimming, no hopping across rivers (Space = slow rise, W + Space climbs onto the bank)
-[x] breath bar (10 bubbles, 15 s, drowning damage 2/s); creative has no bars
-[x] zombie/skeleton burn in daylight, seek nearest shade or water, but leave shelter to attack a visible player
-[x] new mobs: creeper (fuse, blast destroys blocks + hurts player/mobs), skeleton (arrows, keeps distance), spider (fast, climbs, neutral by day until hit)
-[x] critical hits: attack while falling = x1.5 damage + spark particles
+v0.8 done:
+[x] wading is very slow (sprint ignored, Space only keeps you afloat) so lakes/oceans cannot be crossed by holding Space
+[x] swimming mode: double-tap W in deep water; move along the look direction (pitch = dive/rise), Space up, Shift down, Ctrl faster
+[x] swim pose: flat body in third person, lowered eye + stroking hands in first person, short hitbox to fit 1-block gaps
+[x] swim ends when leaving water, standing idle ~2.5 s, flying or boarding a boat; W toward a bank climbs out
 Next: loot drops (bones, gunpowder, string), bow item, furnace + ores, chests, villagers, armor, caves
