@@ -1,15 +1,15 @@
-Quadra Blocks - structure (v0.4)
+Quadra Blocks - structure (v0.5)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
 home.css   : title screen styling
-game.html  : game page (HUD, hearts, hotbar, inventory window, Game Menu)
+game.html  : game page (HUD, hearts, hotbar, inventory + crafting table windows, Game Menu)
 style.css  : game UI styling
-app.js     : biomes + terrain + water, chunks, meshing, physics, hands, mobs (pig, sheep, zombie), day-night, inventory, survival health
+app.js     : biomes, oceans, terrain, villages + ruins, chunks, physics, hands, mobs, boats, crafting, day-night, survival
 
-v0.4 done:
-[x] backpack removed (hotbar + offhand only)       [x] Creative / Survival chosen at world creation
-[x] difficulty Easy/Normal/Hard (zombie damage + count at night)   [x] own or random seed (shown in Game Menu)
-[x] sea level water everywhere below it            [x] biomes: plains, forest, desert, snow, stone peaks
-[x] blocks: cobblestone, deepslate, bricks, stone bricks, deepslate bricks, sandstone, snow
-[x] survival: hearts, fall damage, regen, drops + stack counts; creative: instant break, fly, unlimited
-[x] held block sits low at screen bottom
-Next: crafting (bricks in survival), chests, hunger, ores
+v0.5 done:
+[x] crafting: inventory 2x2 + crafting table 3x3 (right-click table); shaped recipes
+[x] recipes: planks, sticks, table, wood/stone pickaxe, axe, sword, boat, bed
+[x] tools: pickaxe needed for stone-type drops, faster mining with right tool, sword/axe damage
+[x] bed: right-click at night = skip night + set spawn; sheep drop wool
+[x] oceans (deep water) + boat (place on water, ride, pick up)
+[x] villages (well + houses with table and bed) and ruined stone-brick towers
+Next: hunger/food, furnace + ores, chests, villagers, caves, doors, more tools
