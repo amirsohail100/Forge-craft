@@ -8,10 +8,10 @@
 </head>
 <body>
 <div id="game"></div>
-<div id="uw"></div>
+<div id="uw"></div><div id="hurt"></div>
 <div id="cross"></div>
 <div id="hud">XYZ: <span id="pos"></span> | FPS: <span id="fps"></span> | Time: <span id="clock"></span> | <span id="mode">Walk</span> | [V] Camera</div>
-<div id="hotbar"></div>
+<div id="hotbar"><div id="hearts"></div></div>
 <div id="inv">
   <div class="tabs"><button class="on" data-t="0">Inventory</button><button data-t="1">Building Blocks</button></div>
   <div class="win" id="w0">
@@ -20,7 +20,7 @@
       <div class="pvbox"><canvas id="pv" width="32" height="48"></canvas><div id="offh"></div></div>
       <div class="craft"><span>Crafting</span><div class="c"><div class="g2" id="g2"></div><b>&rarr;</b><div id="outs"></div></div></div>
     </div>
-    <div class="grid" id="store"></div>
+    
     <div class="grid hrow" id="hrow0"></div>
   </div>
   <div class="win" id="w1" style="display:none">
@@ -30,7 +30,7 @@
   </div>
 </div>
 <div id="pause">
-  <h2>Game Menu</h2>
+  <h2>Game Menu</h2><div id="seedinfo"></div>
   <button id="resume" class="mb">Back to Game</button>
   <button id="camBtn" class="mb">Camera: First Person</button>
   <a href="index.html" class="mb">Save and Quit to Title</a>
