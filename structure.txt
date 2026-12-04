@@ -1,12 +1,12 @@
-Quadra Blocks - structure
-index.html : home / menu page (seed, render distance, Play)
-game.html  : game page (HUD, hotbar, inventory, pause)
-style.css  : game UI styling      home.css : home page styling
-app.js     : chunks, terrain, meshing, physics, hands, mobs, day-night, input
+Quadra Blocks - structure (v0.3)
+index.html : title screen (Singleplayer > Create New World, Options, Quit) + pixel panorama
+home.css   : title screen styling
+game.html  : game page (HUD, hotbar, inventory window, Game Menu)
+style.css  : game UI styling
+app.js     : chunks, terrain + water, meshing, physics + swimming, hands, third-person body, mobs, day-night, inventory, input
 
-v0.2 done:
-[x] safe spawn (grass, no trees)   [x] infinite chunks + unload (edits kept in session)
-[x] separate home page             [x] 3D held block, main hand + offhand (R swap)
-[x] inventory (E)                  [x] day-night + sun/moon
-[x] pig + sheep, hit/knockback     [x] mining crack + particles, hand swing on place
-Next: reference images restyle, survival inventory, saving, water, more mobs
+v0.3 done:
+[x] lakes with water + swimming + underwater tint   [x] mobs flee when hit
+[x] arm pivots at shoulder (no detached hand); offhand shows item only; arm hidden when holding item
+[x] title screen / Game Menu / inventory window layouts   [x] camera view (V key or Game Menu button)
+Notes: armor + crafting slots are layout only; water does not flow yet
