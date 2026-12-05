@@ -1,16 +1,18 @@
-Quadra Blocks - structure (v0.9, chunk 1 of 3)
+Quadra Blocks - structure (v1.0, chunks 2 + 3 of 3)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
 home.css   : title screen styling
-game.html  : game page (HUD bars incl. breath, hotbar, inventories, crafting table, Game Menu)
+game.html  : game page (HUD bars incl. breath + bow charge bar, hotbar, inventories, crafting table, Game Menu)
 style.css  : game UI styling
-app.js     : block library, ores, biomes, oceans, terrain, villages + ruins, chunks, physics + swimming, hands, mobs + AI, arrows, explosions, boats, crafting, day-night, survival
+app.js     : block library, ores, biomes, oceans, terrain, villages + ruins, chunks, physics + swimming, hands + 3D items, mobs + AI, arrows + bow, explosions, boats, crafting, day-night, survival
 
 Work plan (3 chunks only):
-[x] chunk 1: block library from the reference sheet - 80 new full blocks in 3 creative categories
-    (Building 17, Natural 24, Colored 39: wool, concrete, terracotta) with own textures
-    natural ores (coal, iron, copper, gold, redstone, lapis, diamond, emerald + deepslate versions),
-    granite/diorite/andesite/tuff blobs, gravel + clay on lake floors
-[ ] chunk 2: tools - shovel, hoe, axe, pickaxe, sword in wood/stone/gold/iron/diamond,
-    2D hotbar icons + 3D held models, mirrored in offhand, tool tiers, recipes
-[ ] chunk 3: bow and arrow - draw animation in hotbar + on screen, shoot with gravity drop, arrow tilts along flight
-Not possible as full cubes: stairs, slabs, glass (needs transparent meshing)
+[x] chunk 1: block library from the reference sheet (80 blocks, 3 creative categories, ores, natural variants)
+[x] chunk 2: tools - shovel, hoe, axe, pickaxe, sword in wood/stone/gold/iron/diamond
+    own 16x16 icons for hotbar, extruded 3D models in hand, offhand mirrored
+    tool speed + harvest tiers (iron ore needs stone pickaxe, diamond/gold need iron, obsidian needs diamond), sword/axe damage
+    recipes (5 patterns x 5 materials), mineral blocks, stone bricks, sandstone
+    ores drop items directly (coal, iron ingot, gold ingot, diamond); gravel drops flint; spider string; skeleton arrows
+[x] chunk 3: bow and arrow - hold right-click to draw, 4 draw stages in hotbar icon + hand model, FOV zoom + charge bar,
+    release to shoot, gravity arc with arrow tilting along the flight, hits mobs, sticks in blocks
+    recipes: bow (3 sticks + 3 string), arrow (flint + stick)
+Not done yet: furnace + smelting, tool durability, feather (arrow uses flint + stick only), stairs/slabs/glass
