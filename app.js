@@ -11,7 +11,7 @@ const DROP={3:9,1:2,6:0},DMG={easy:2,normal:3,hard:5},ZCAP={easy:4,normal:6,hard
 
 // ---- own procedural textures
 let rs=1337;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
-const atlas=document.createElement('canvas');atlas.width=512;atlas.height=16;
+const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=16;
 const cx=atlas.getContext('2d');
 function tile(i,base,v,fn){for(let y=0;y<16;y++)for(let x=0;x<16;x++){
   const c=fn?fn(x,y,base):base,d=(rnd()-.5)*v,k=a=>Math.max(0,Math.min(255,a+d))|0;
@@ -38,10 +38,49 @@ tile(17,[190,40,40],18,(x,y,b)=>y<5?[235,235,235]:b);
 tile(18,[150,110,60],20,(x,y,b)=>(x%5==0||y%5==0)?[90,62,30]:b);
 tile(19,[160,120,70],20,(x,y,b)=>y<3?[110,75,38]:(y>9&&x%4<2?[90,90,95]:b));
 tile(20,[238,238,238],12);
+// ---- block library: nb() makes id + texture + name + hardness; cat 0 building, 1 natural, 2 colored
+const B={},CAT=[[],[],[]];let TC=21;
+function nb(key,name,cat,base,v,fn,hard,flag,top){const id=19+Object.keys(B).length;if(id>98)return 0;const t=TC++;tile(t,base,v,fn);let tt=t;
+  if(top){tt=TC++;tile(tt,top[0],top[1],top[2]);}
+  B[key]=id;BT[id]=[tt,tt,t];NAMES[id]=name;HARD[id]=hard;CAT[cat].push(id);if(flag==='p')PICKB.add(id);if(flag==='a')AXEB.add(id);return id;}
+const ST=[125,125,125],DS=[64,64,72],OPX=new Set(['3,3','4,3','3,4','10,5','11,5','10,6','6,10','7,10','6,11','12,11','13,11','5,6']);
+const ore=c=>(x,y,b)=>OPX.has(x+','+y)?c:b,moss=(x,y,b)=>((x*5+y*7)%6<2)?[70,120,50]:b,crk=(x,y,b)=>((x+y*3)%11==0||(x*2+y)%13==0)?[70,70,70]:b,
+  pln=l=>(x,y,b)=>y%4==3?l:b,bark=d=>(x,y,b)=>(x%4==0||x%7==3)?d:b,ring=d=>(x,y,b)=>Math.max(Math.abs(x-7.5),Math.abs(y-7.5))%3<1?d:b,
+  wv=(x,y,b)=>(x+y)%4==0?[b[0]+14,b[1]+14,b[2]+14]:b,spk=(c,n)=>(x,y,b)=>(x*7+y*13)%n<3?c:b,bd=c=>(x,y,b)=>(x%15==0||y%15==0)?c:b;
+// building blocks (crafted)
+nb('msb','Mossy Stone Bricks',0,[128,128,128],14,(x,y,b)=>mortar(x,y)?[90,90,90]:moss(x,y,b),2,'p');
+nb('csb','Cracked Stone Bricks',0,[128,128,128],14,(x,y,b)=>mortar(x,y)?[90,90,90]:crk(x,y,b),2,'p');
+nb('mcob','Mossy Cobblestone',0,[118,118,118],34,(x,y,b)=>(x*7+y*13)%9<3?[86,86,86]:moss(x,y,b),2,'p');
+nb('pand','Polished Andesite',0,[136,136,136],10,null,1.5,'p');nb('pgra','Polished Granite',0,[160,106,90],10,null,1.5,'p');nb('pdio','Polished Diorite',0,[200,200,200],10,null,1.5,'p');
+nb('cdsl','Cobbled Deepslate',0,[70,70,78],30,spk([48,48,56],9),3,'p');nb('pdsl','Polished Deepslate',0,[60,60,68],8,null,3,'p');
+nb('dtil','Deepslate Tiles',0,[58,58,66],10,(x,y,b)=>(x%8==7||y%8==7)?[35,35,42]:b,3.5,'p');
+nb('spl','Spruce Planks',0,[114,84,48],16,pln([80,58,32]),1,'a');nb('bpl','Birch Planks',0,[196,176,120],14,pln([160,140,90]),1,'a');nb('dpl','Dark Oak Planks',0,[66,43,20],14,pln([44,28,12]),1,'a');
+nb('rsd','Red Sandstone',0,[186,99,29],14,(x,y,b)=>y%8<1?[150,76,20]:b,.8,'p');
+nb('ibk','Iron Block',0,[220,220,220],8,bd([170,170,170]),5,'p');nb('gbk','Gold Block',0,[246,208,61],10,bd([200,160,30]),5,'p');
+nb('dbk','Diamond Block',0,[98,237,228],10,bd([60,180,175]),5,'p');nb('cbk','Copper Block',0,[192,107,79],12,null,3,'p');
+// natural blocks
+nb('gran','Granite',1,[150,103,85],30,spk([128,86,70],8),1.5,'p');nb('dior','Diorite',1,[188,188,188],30,spk([150,150,150],8),1.5,'p');
+nb('ande','Andesite',1,[132,134,132],24,spk([108,110,108],8),1.5,'p');nb('tuff','Tuff',1,[108,109,102],18,spk([86,87,80],7),1.5,'p');
+nb('grav','Gravel',1,[131,127,126],44,(x,y,b)=>(x*5+y*3)%7==0?[100,98,97]:b,.6);nb('clay','Clay',1,[160,166,179],10,null,.6);
+nb('coal','Coal Ore',1,ST,36,ore([30,30,30]),3,'p');nb('iron','Iron Ore',1,ST,36,ore([216,175,147]),3,'p');nb('gold','Gold Ore',1,ST,36,ore([252,238,75]),3,'p');
+nb('copp','Copper Ore',1,ST,36,ore([200,110,80]),3,'p');nb('reds','Redstone Ore',1,ST,36,ore([200,20,20]),3,'p');nb('lapi','Lapis Ore',1,ST,36,ore([38,70,190]),3,'p');
+nb('diam','Diamond Ore',1,ST,36,ore([93,236,245]),3,'p');nb('emer','Emerald Ore',1,ST,36,ore([23,221,98]),3,'p');
+nb('dcoal','Deepslate Coal Ore',1,DS,20,ore([30,30,30]),4,'p');nb('diron','Deepslate Iron Ore',1,DS,20,ore([216,175,147]),4,'p');nb('ddiam','Deepslate Diamond Ore',1,DS,20,ore([93,236,245]),4,'p');
+nb('rsand','Red Sand',1,[190,102,33],20,null,.5);nb('pice','Packed Ice',1,[141,180,250],10,null,.5);
+nb('slog','Spruce Log',1,[74,52,28],18,bark([50,32,14]),1.5,'a',[[130,100,60],14,ring([96,70,38])]);
+nb('blog','Birch Log',1,[216,215,210],12,bark([40,40,40]),1.5,'a',[[196,176,120],14,ring([160,140,90])]);
+nb('netr','Netherrack',1,[111,54,53],26,null,.5,'p');nb('obsi','Obsidian',1,[20,18,29],8,null,10,'p');nb('glow','Glowstone',1,[171,131,84],34,null,.5);
+// colored blocks: wool (white wool already exists), concrete, terracotta
+const COL=[['White',[238,238,238]],['Orange',[240,118,19]],['Magenta',[189,68,179]],['Light Blue',[58,175,217]],['Yellow',[248,197,39]],['Lime',[112,185,25]],['Pink',[237,141,172]],['Gray',[62,68,71]],
+  ['Light Gray',[142,142,134]],['Cyan',[21,137,145]],['Purple',[121,42,172]],['Blue',[53,57,157]],['Brown',[114,71,40]],['Green',[84,109,27]],['Red',[160,39,34]],['Black',[24,26,32]]];
+COL.slice(1).forEach(([n,c])=>nb('w'+n,n+' Wool',2,c,10,wv,.8));
+COL.forEach(([n,c])=>nb('c'+n,n+' Concrete',2,c,5,null,1.8,'p'));
+[['Terracotta',[152,94,67]],['White Terracotta',[209,178,161]],['Red Terracotta',[143,61,46]],['Brown Terracotta',[77,51,36]],['Black Terracotta',[37,22,16]],['Blue Terracotta',[74,59,91]],['Green Terracotta',[76,83,42]],['Pink Terracotta',[161,78,78]]]
+  .forEach(([n,c])=>nb('t'+n,n,2,c,12,null,1.25,'p'));
 const nearest=t=>{t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;};
 const tex=nearest(new THREE.CanvasTexture(atlas)),atlasURL=atlas.toDataURL();
 const tm=[];
-function tileMat(i){if(!tm[i]){const t=tex.clone();t.needsUpdate=true;t.repeat.set(1/32,1);t.offset.set(i/32,0);tm[i]=new THREE.MeshBasicMaterial({map:t});}return tm[i];}
+function tileMat(i){if(!tm[i]){const t=tex.clone();t.needsUpdate=true;t.repeat.set(1/128,1);t.offset.set(i/128,0);tm[i]=new THREE.MeshBasicMaterial({map:t});}return tm[i];}
 function blockMesh(id,s){const b=BT[id],sh=[.8,.8,1,.5,.9,.9],tl=[b[2],b[2],b[0],b[1],b[2],b[2]];
   return new THREE.Mesh(new THREE.BoxGeometry(s,s,s),tl.map((t,i)=>{const m=tileMat(t).clone();m.color.setScalar(sh[i]);return m;}));}
 const order=[...Array(256).keys()].sort(()=>rnd()-.5),crackTex=[];
@@ -83,11 +122,25 @@ function structures(d,cx,cz){
   if(rh){flat(S,cx,cz,4,11,rh,des?SAND:GRASS);
     for(let i=0;i<5;i++)for(let j=0;j<5;j++){S(5+i,rh,5+j,COBBLE);if(!(i%4==0||j%4==0))continue;
       for(let y=1;y<=7;y++){if(j==0&&i==2&&y<=2)continue;if(hash(cx*31+i*7+y,cz*17+j*5)<.04+(y-1)*.07)continue;S(5+i,rh+y,5+j,(i%4==0&&j%4==0)?DBRICK:SBRICK);}}}}
+function oreAt(x,y,z,deep){const r=hash(x*5.3+y*1.7+11,z*3.1+y*2.9+7);
+  if(r<.014)return deep?B.dcoal:B.coal;
+  if(r<.024&&y<34)return deep?B.diron:B.iron;
+  if(r<.030&&y<36)return B.copp;
+  if(r<.033&&y<16)return B.gold;
+  if(r<.036&&y<12)return B.reds;
+  if(r<.039&&y<18)return B.lapi;
+  if(r<.0415&&y<12)return deep?B.ddiam:B.diam;
+  if(r<.043&&y>24)return B.emer;
+  const g=vn(x/8+y/6,z/8+y/9);
+  if(!deep){if(g>.8)return B.gran;if(g<.12)return B.dior;if(vn(x/7-y/5+40,z/7)>.82)return B.ande;}else if(g>.82)return B.tuff;
+  return 0;}
 function genChunk(cx,cz){const key=ck(cx,cz);let d=saved.get(key);
   if(!d){d=new Uint8Array(CS*H*CS);
     for(let lz=0;lz<CS;lz++)for(let lx=0;lx<CS;lx++){
       const x=cx*CS+lx,z=cz*CS+lz,h=heightAt(x,z),bi=biome(x,z),dz=h<=SEA+1||bi==='desert';
       for(let y=0;y<=h;y++)d[(y*CS+lz)*CS+lx]=y===h?(dz?SAND:h>=34?STONE:bi==='snow'?SNOW:GRASS):(y>h-4?(dz?(y>h-3?SAND:SANDSTONE):(h>=34?STONE:DIRT)):(y<5||(y<9&&hash(x*3+y,z*5+y)<.5)?DEEPSLATE:STONE));
+      for(let y=1;y<h-4;y++){const i=(y*CS+lz)*CS+lx,b=d[i];if(b!==STONE&&b!==DEEPSLATE)continue;const o=oreAt(x,y,z,b===DEEPSLATE);if(o)d[i]=o;}
+      if(h<SEA){const q=vn(x/6,z/6);if(q>.72)d[(h*CS+lz)*CS+lx]=B.grav;else if(q<.2)d[(h*CS+lz)*CS+lx]=B.clay;}
       for(let y=h+1;y<=SEA;y++)d[(y*CS+lz)*CS+lx]=WATER;
       if(isTree(x,z,h)){const th=4+((hash(x,z+5)*2)|0);
         for(let dy=th-2;dy<=th+1;dy++){const r=dy>=th?1:2;
@@ -112,7 +165,7 @@ function buildChunk(c){
   for(let y=0;y<H;y++)for(let lz=0;lz<CS;lz++)for(let lx=0;lx<CS;lx++){
     const b=c.d[(y*CS+lz)*CS+lx];if(!b)continue;const x=x0+lx,z=z0+lz,T=b===WATER?W:A;
     for(const f of FACES){const nb=g(x+f.d[0],y+f.d[1],z+f.d[2]);if(b===WATER?nb!==0:(nb!==0&&nb!==WATER))continue;
-      const t=BT[b][f.t],u0=t/32+.001,u1=(t+1)/32-.001,n=T.P.length/3;
+      const t=BT[b][f.t],u0=(t*16+.3)/2048,u1=((t+1)*16-.3)/2048,n=T.P.length/3;
       for(let k=0;k<4;k++){T.P.push(x+f.c[k][0],y+f.c[k][1],z+f.c[k][2]);T.U.push(UV[k][0]?u1:u0,UV[k][1]);T.C.push(f.s,f.s,f.s);}
       T.I.push(n,n+1,n+2,n,n+2,n+3);}}
   clearChunk(c);const grp=new THREE.Group();
@@ -206,7 +259,7 @@ function updPlayer(clk,moving){PL.g.visible=cam>0;if(!cam)return;
 // ---- inventory: 0-8 hotbar, 36 offhand (no backpack: storage is for chests); survival uses stack counts
 const slots=new Array(52).fill(0),cnt=new Array(52).fill(0);if(!SURV)[1,2,3,4,5,6,7].forEach((b,i)=>{slots[i]=b;cnt[i]=64;});
 let sel=0,fly=false,inv=false,cursor=0,curN=0,cam=0;const ALL=[1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,100,101,102,103,104,105,106,107];
-function icon(id){const i=document.createElement('i');if(id>=100){i.style.backgroundImage=`url(${itemCanvas(id).toDataURL()})`;i.style.backgroundSize='32px 32px';return i;}i.style.backgroundImage=`url(${atlasURL})`;i.style.backgroundSize='1024px 32px';i.style.backgroundPosition=`-${BT[id][2]*32}px 0`;return i;}
+function icon(id){const i=document.createElement('i');if(id>=100){i.style.backgroundImage=`url(${itemCanvas(id).toDataURL()})`;i.style.backgroundSize='32px 32px';return i;}i.style.backgroundImage=`url(${atlasURL})`;i.style.backgroundSize='4096px 32px';i.style.backgroundPosition=`-${BT[id][2]*32}px 0`;return i;}
 const cur=document.createElement('div');cur.id='cursor';document.body.appendChild(cur);
 addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';});
 const nTag=n=>{const e=document.createElement('span');e.className='n';e.textContent=n;return e;};
@@ -282,12 +335,12 @@ for(let i=0;i<4;i++){mkSlot($('armor'),-1,'dead');mkSlot($('g2'),37+i);}
 mkSlot($('outs'),41,'out');mkSlot($('offh'),36);mkSlot($('hotbar'),36,'off');for(let i=0;i<9;i++)mkSlot($('g3'),42+i);mkSlot($('outs3'),51,'out');for(let i=9;i<36;i++){mkSlot($('store'),i);mkSlot($('store2'),i);}
 for(let i=0;i<9;i++){mkSlot($('hrow0'),i,'hb');mkSlot($('hrow1'),i,'hb');mkSlot($('hrow2'),i,'hb');mkSlot($('hotbar'),i,'hb');}
 // creative inventory: category tabs + scrolling block grid + hotbar; bottom button switches to the survival layout
-const CATS=[['Building Blocks',12,[7,9,11,12,15,13,10,3,18,17,16]],['Natural Blocks',1,[1,2,3,4,5,6,14,10]],['Tools & Items',101,[100,101,102,103,104,105,106,107]],['Food',110,[108,109,110]]];
+const CATS=[['Building Blocks',12,[7,9,11,12,15,13,10,3,17,16].concat(CAT[0])],['Natural Blocks',1,[1,2,3,4,5,6,14,10].concat(CAT[1])],['Colored Blocks',B.wOrange||19,[18].concat(CAT[2])],['Tools & Items',101,[100,101,102,103,104,105,106,107]],['Food',110,[108,109,110]]];
 function showWin(k){['w0','w1','w2'].forEach((id,n)=>$(id).style.display=n===k?'':'none');}
 function fillPal(k){const [name,,list]=CATS[k];$('palTitle').textContent=name;$('pal').innerHTML='';
   list.forEach(id=>{const s=document.createElement('div');s.className='slot';s.title=NAMES[id]||ITEMS[id];s.appendChild(icon(id));
     s.onmousedown=e=>{e.preventDefault();if(cursor){cursor=0;curN=0;}else{cursor=id;curN=e.button===2?1:64;}refresh();};$('pal').appendChild(s);});
-  for(let n=list.length;n<45;n++)mkSlot($('pal'),-1,'dead');
+  for(let n=list.length;n<Math.max(45,Math.ceil(list.length/9)*9);n++)mkSlot($('pal'),-1,'dead');
   [...$('ctabs').children].forEach((b,j)=>b.classList.toggle('on',j===k));}
 CATS.forEach((c,k)=>{const b=document.createElement('button');b.className='ctab';b.title=c[0];b.appendChild(icon(c[1]));b.onclick=()=>fillPal(k);$('ctabs').appendChild(b);});
 fillPal(0);$('toCre').style.display=SURV?'none':'';$('toSurv').onclick=()=>showWin(0);$('toCre').onclick=()=>showWin(1);
