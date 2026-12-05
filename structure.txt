@@ -1,13 +1,16 @@
-Quadra Blocks - structure (v0.8)
+Quadra Blocks - structure (v0.9, chunk 1 of 3)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
 home.css   : title screen styling
 game.html  : game page (HUD bars incl. breath, hotbar, inventories, crafting table, Game Menu)
 style.css  : game UI styling
-app.js     : biomes, oceans, terrain, villages + ruins, chunks, physics + swimming, hands, mobs + AI, arrows, explosions, boats, crafting, day-night, survival
+app.js     : block library, ores, biomes, oceans, terrain, villages + ruins, chunks, physics + swimming, hands, mobs + AI, arrows, explosions, boats, crafting, day-night, survival
 
-v0.8 done:
-[x] wading is very slow (sprint ignored, Space only keeps you afloat) so lakes/oceans cannot be crossed by holding Space
-[x] swimming mode: double-tap W in deep water; move along the look direction (pitch = dive/rise), Space up, Shift down, Ctrl faster
-[x] swim pose: flat body in third person, lowered eye + stroking hands in first person, short hitbox to fit 1-block gaps
-[x] swim ends when leaving water, standing idle ~2.5 s, flying or boarding a boat; W toward a bank climbs out
-Next: loot drops (bones, gunpowder, string), bow item, furnace + ores, chests, villagers, armor, caves
+Work plan (3 chunks only):
+[x] chunk 1: block library from the reference sheet - 80 new full blocks in 3 creative categories
+    (Building 17, Natural 24, Colored 39: wool, concrete, terracotta) with own textures
+    natural ores (coal, iron, copper, gold, redstone, lapis, diamond, emerald + deepslate versions),
+    granite/diorite/andesite/tuff blobs, gravel + clay on lake floors
+[ ] chunk 2: tools - shovel, hoe, axe, pickaxe, sword in wood/stone/gold/iron/diamond,
+    2D hotbar icons + 3D held models, mirrored in offhand, tool tiers, recipes
+[ ] chunk 3: bow and arrow - draw animation in hotbar + on screen, shoot with gravity drop, arrow tilts along flight
+Not possible as full cubes: stairs, slabs, glass (needs transparent meshing)
