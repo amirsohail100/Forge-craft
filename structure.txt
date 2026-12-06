@@ -1,18 +1,14 @@
-Quadra Blocks - structure (v1.0, chunks 2 + 3 of 3)
+Quadra Blocks - structure (v1.1)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
 home.css   : title screen styling
 game.html  : game page (HUD bars incl. breath + bow charge bar, hotbar, inventories, crafting table, Game Menu)
 style.css  : game UI styling
-app.js     : block library, ores, biomes, oceans, terrain, villages + ruins, chunks, physics + swimming, hands + 3D items, mobs + AI, arrows + bow, explosions, boats, crafting, day-night, survival
+app.js     : block library, ores, biomes, oceans, terrain, villages + ruins, chunks, physics + swimming, hands + 3D items, dropped items, mobs + AI, arrows + bow, explosions, boats, crafting, day-night, survival
 
-Work plan (3 chunks only):
-[x] chunk 1: block library from the reference sheet (80 blocks, 3 creative categories, ores, natural variants)
-[x] chunk 2: tools - shovel, hoe, axe, pickaxe, sword in wood/stone/gold/iron/diamond
-    own 16x16 icons for hotbar, extruded 3D models in hand, offhand mirrored
-    tool speed + harvest tiers (iron ore needs stone pickaxe, diamond/gold need iron, obsidian needs diamond), sword/axe damage
-    recipes (5 patterns x 5 materials), mineral blocks, stone bricks, sandstone
-    ores drop items directly (coal, iron ingot, gold ingot, diamond); gravel drops flint; spider string; skeleton arrows
-[x] chunk 3: bow and arrow - hold right-click to draw, 4 draw stages in hotbar icon + hand model, FOV zoom + charge bar,
-    release to shoot, gravity arc with arrow tilting along the flight, hits mobs, sticks in blocks
-    recipes: bow (3 sticks + 3 string), arrow (flint + stick)
-Not done yet: furnace + smelting, tool durability, feather (arrow uses flint + stick only), stairs/slabs/glass
+v1.1 fixes:
+[x] held tools/weapons point forward-up (away from the player) like the reference; offhand mirrors it
+[x] bow is held with its limbs curving forward and the string toward the player; arrow points forward while drawing
+[x] broken blocks (and mob loot) drop as small spinning items that pop out, fall, rest on the ground, bob, and are picked up by walking close (magnet); full hotbar = item stays on the ground
+[x] creative mode drops nothing (like Minecraft)
+Earlier: all three chunks done (80 new blocks, 25 tools, bow and arrow)
+Not done yet: furnace + smelting, tool durability, feather for arrows, stairs/slabs/glass, item merging on the ground
