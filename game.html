@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quadra Blocks</title>
+<title>ForgeCraft</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,7 +12,8 @@
 <div id="cross"></div>
 <div id="bowbar"><div id="bowfill"></div></div>
 <div id="hint">Click to play</div>
-<div id="hud">XYZ: <span id="pos"></span> | FPS: <span id="fps"></span> | Time: <span id="clock"></span> | <span id="mode"></span> | [V] Camera</div>
+<div id="hud">XYZ: <span id="pos"></span> | FPS: <span id="fps"></span> | Time: <span id="clock"></span> | <span id="mode"></span> | Biome: <span id="bio"></span> | Chunks: <span id="chk"></span> | [V] Camera</div>
+<div id="itemname"></div>
 <div id="hotbar"><div id="hearts"></div><div id="hunger"></div><div id="air"></div><div id="lvl"></div><div id="xp"><div id="xpf"></div></div></div>
 <div id="inv">
   <!-- survival inventory -->
@@ -45,11 +46,16 @@
   </div>
 </div>
 <div id="pause">
-  <h2>Game Menu</h2><div id="seedinfo"></div>
+  <div class="pmlogo">FORGE<span>CRAFT</span></div>
+  <div class="pmtitle">Game Menu</div>
+  <div id="seedinfo"></div>
   <button id="resume" class="mb">Back to Game</button>
-  <button id="camBtn" class="mb">Camera: First Person</button>
+  <div class="mrow"><button class="mb half" id="bAdv">Advancements</button><button class="mb half" id="bStat">Statistics</button></div>
+  <div class="mrow"><button class="mb half" id="bFb">Give Feedback</button><button class="mb half" id="bBug">Report Bugs</button></div>
+  <div class="mrow"><button class="mb half" id="bOpt">Options...</button><button class="mb half" id="camBtn">Camera: First Person</button></div>
   <a href="index.html" class="mb">Save and Quit to Title</a>
 </div>
+<div id="panel"><div class="pwin"><h3 id="ptitle"></h3><div id="pbody"></div><button class="mb" id="pdone">Done</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="app.js"></script>
 </body>
