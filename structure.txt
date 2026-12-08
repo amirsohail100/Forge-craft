@@ -1,14 +1,18 @@
-Quadra Blocks - structure (v1.1)
+ForgeCraft - structure (v1.2)   [formerly Quadra Blocks]
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
-home.css   : title screen styling
-game.html  : game page (HUD bars incl. breath + bow charge bar, hotbar, inventories, crafting table, Game Menu)
+home.css   : title screen styling (FORGECRAFT logo)
+game.html  : game page (HUD bars, hotbar, inventories, crafting table, Game Menu with Advancements / Statistics / Options, F3 debug screen)
 style.css  : game UI styling
-app.js     : block library, ores, biomes, oceans, terrain, villages + ruins, chunks, physics + swimming, hands + 3D items, dropped items, mobs + AI, arrows + bow, explosions, boats, crafting, day-night, survival
+app.js     : tall world, biomes, oceans, caves, ravines, ores by depth, villages, ruins, mineshafts, desert temples, igloos,
+             physics + swimming, hands + 3D items, dropped items, mobs + AI, arrows + bow, explosions, boats, crafting, day-night, survival
 
-v1.1 fixes:
-[x] held tools/weapons point forward-up (away from the player) like the reference; offhand mirrors it
-[x] bow is held with its limbs curving forward and the string toward the player; arrow points forward while drawing
-[x] broken blocks (and mob loot) drop as small spinning items that pop out, fall, rest on the ground, bob, and are picked up by walking close (magnet); full hotbar = item stays on the ground
-[x] creative mode drops nothing (like Minecraft)
-Earlier: all three chunks done (80 new blocks, 25 tools, bow and arrow)
-Not done yet: furnace + smelting, tool durability, feather for arrows, stairs/slabs/glass, item merging on the ground
+v1.2 done:
+[x] renamed to ForgeCraft (title, logo, menus, footer, saved options key)
+[x] world height like Minecraft: y -64 .. 319 (384 blocks), sea level 62, mountains up to ~y 190 with snow caps
+[x] bedrock floor (breakable only in creative); creative player can dig through it, fall out of the world and dies (void)
+[x] deepslate below y 0 (mixed zone 0..8), ores placed by real depth (diamond/redstone low, coal high, emerald on mountains)
+[x] caves: tunnels, big caverns, ravines open to the sky; hostile mobs spawn in dark underground areas
+[x] abandoned mineshafts (3x3 corridors, wooden supports, vertical entrance shaft)
+[x] desert temple (stepped sandstone pyramid, blue cross floor, hidden shaft + gold treasure room); igloos in snow biomes
+[x] UI: new Game Menu (Advancements, Statistics, Options with FOV + sensitivity, camera), F3 debug screen, item name popup
+Not done yet: lava, water caves, furnace + smelting, tool durability, feather for arrows, stairs/slabs/glass
