@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quadra Blocks</title>
+<title>ForgeCraft</title>
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
 <canvas id="bg"></canvas><div class="vig"></div>
 <div id="main" class="screen on">
-  <div class="logo">QUADRA<br>BLOCKS<span class="ed">BROWSER EDITION</span><em id="splash" class="splash"></em></div>
+  <div class="logo">FORGE<br><span class="fire">CRAFT</span><span class="ed">BROWSER EDITION</span><em id="splash" class="splash"></em></div>
   <button class="mb" id="sp">Singleplayer</button>
   <button class="mb" disabled>Multiplayer</button>
-  <button class="mb" disabled>Quadra Realms</button>
+  <button class="mb" disabled>ForgeCraft Realms</button>
   <div class="row"><button class="mb half" id="op">Options...</button><button class="mb half" id="qt">Quit Game</button></div>
 </div>
 <div id="world" class="screen">
@@ -29,7 +29,7 @@
   <button class="mb" id="rdb"></button>
   <button class="mb" id="b2">Done</button>
 </div>
-<footer><span>Quadra Blocks v0.3</span><span>Made by Quadra</span></footer>
+<footer><span>ForgeCraft v1.2</span><span>Made by Quadra</span></footer>
 <script>
 const $=id=>document.getElementById(id);
 const SPL=['Build your own!','Blocks everywhere!','Made with Three.js!','Dig deeper!','Pigs are peaceful!','Also try swimming!'];
@@ -42,11 +42,11 @@ $('splash').textContent=SPL[Math.random()*SPL.length|0];
  for(const tx of [18,57,96,133,170]){for(const o of [0,200]){const x=tx+o,h=hh(x);g.fillStyle='#5b3d1e';g.fillRect(x,h-9,2,9);g.fillStyle='#2f7a2a';g.fillRect(x-3,h-15,8,7);g.fillStyle='#3d9a35';g.fillRect(x-2,h-17,6,3);}}}
 // screens
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-const RDS=[4,6,8,10,12];let rd=+localStorage.getItem('qb_rd')||6;
+const RDS=[4,6,8,10,12];let rd=+localStorage.getItem('fc_rd')||6;
 const rdTxt=()=>$('rdb').textContent='Render Distance: '+rd+' chunks';rdTxt();
 $('sp').onclick=()=>show('world');$('b1').onclick=()=>show('main');
 $('op').onclick=()=>show('opts');$('b2').onclick=()=>show('main');
-$('rdb').onclick=()=>{rd=RDS[(RDS.indexOf(rd)+1)%RDS.length];localStorage.setItem('qb_rd',rd);rdTxt();};
+$('rdb').onclick=()=>{rd=RDS[(RDS.indexOf(rd)+1)%RDS.length];localStorage.setItem('fc_rd',rd);rdTxt();};
 $('qt').onclick=()=>{window.close();location.href='about:blank';};
 const GM=['survival','creative'],DF=['easy','normal','hard'];let gi=0,di=1;
 const cap=t=>t[0].toUpperCase()+t.slice(1),lab=()=>{$('gm').textContent='Game Mode: '+cap(GM[gi]);$('df').textContent='Difficulty: '+cap(DF[di]);};lab();
