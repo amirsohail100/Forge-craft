@@ -26,10 +26,15 @@
 </div>
 <div id="opts" class="screen">
   <h2>Options</h2>
-  <button class="mb" id="rdb"></button>
+  <button class="mb" id="vsb">Video Settings...</button>
   <button class="mb" id="b2">Done</button>
 </div>
-<footer><span>ForgeCraft v1.2</span><span>Made by Quadra</span></footer>
+<div id="video" class="screen">
+  <h2>Video Settings</h2>
+  <div id="vbtns"></div>
+  <button class="mb" id="b3">Done</button>
+</div>
+<footer><span>ForgeCraft v1.3</span><span>Made by Quadra</span></footer>
 <script>
 const $=id=>document.getElementById(id);
 const SPL=['Build your own!','Blocks everywhere!','Made with Three.js!','Dig deeper!','Pigs are peaceful!','Also try swimming!'];
@@ -42,17 +47,21 @@ $('splash').textContent=SPL[Math.random()*SPL.length|0];
  for(const tx of [18,57,96,133,170]){for(const o of [0,200]){const x=tx+o,h=hh(x);g.fillStyle='#5b3d1e';g.fillRect(x,h-9,2,9);g.fillStyle='#2f7a2a';g.fillRect(x-3,h-15,8,7);g.fillStyle='#3d9a35';g.fillRect(x-2,h-17,6,3);}}}
 // screens
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-const RDS=[4,6,8,10,12];let rd=+localStorage.getItem('fc_rd')||6;
-const rdTxt=()=>$('rdb').textContent='Render Distance: '+rd+' chunks';rdTxt();
+// video settings are shared with the game (localStorage "fc_video")
+const VS=Object.assign({rd:6,ao:1,aa:1,scale:devicePixelRatio<1.5?1.25:1,bright:30,clouds:1,part:2,aniso:4,bob:1},(()=>{try{return JSON.parse(localStorage.getItem('fc_video')||'{}');}catch(e){return{};}})());
+const OFFN=v=>v?'ON':'OFF',VOP=[['rd','Render Distance',[2,3,4,6,8,10,12,16],v=>v+' chunks'],['scale','Render Scale',[.5,.75,1,1.25,1.5,2],v=>Math.round(v*100)+'%'],['bright','Brightness',[0,25,50,75,100],v=>v+'%'],
+  ['ao','Smooth Lighting',[0,1],OFFN],['aa','Anti-aliasing',[0,1],OFFN],['aniso','Anisotropic Filtering',[1,2,4,8,16],v=>v+'x'],['clouds','Clouds',[0,1],OFFN],['part','Particles',[0,1,2],v=>['Off','Minimal','All'][v]],['bob','View Bobbing',[0,1],OFFN]];
+VOP.forEach(o=>{const b=document.createElement('button');b.className='mb';const upd=()=>b.textContent=o[1]+': '+o[3](VS[o[0]]);upd();
+  b.onclick=()=>{const v=o[2],i=v.indexOf(VS[o[0]]);VS[o[0]]=v[(i+1)%v.length];upd();localStorage.setItem('fc_video',JSON.stringify(VS));localStorage.setItem('fc_rd',VS.rd);};$('vbtns').appendChild(b);});
 $('sp').onclick=()=>show('world');$('b1').onclick=()=>show('main');
 $('op').onclick=()=>show('opts');$('b2').onclick=()=>show('main');
-$('rdb').onclick=()=>{rd=RDS[(RDS.indexOf(rd)+1)%RDS.length];localStorage.setItem('fc_rd',rd);rdTxt();};
+$('vsb').onclick=()=>show('video');$('b3').onclick=()=>show('opts');
 $('qt').onclick=()=>{window.close();location.href='about:blank';};
 const GM=['survival','creative'],DF=['easy','normal','hard'];let gi=0,di=1;
 const cap=t=>t[0].toUpperCase()+t.slice(1),lab=()=>{$('gm').textContent='Game Mode: '+cap(GM[gi]);$('df').textContent='Difficulty: '+cap(DF[di]);};lab();
 $('gm').onclick=()=>{gi=(gi+1)%2;lab();};$('df').onclick=()=>{di=(di+1)%3;lab();};
 $('play').onclick=()=>{let sd=$('seed').value.trim();if(!sd)sd=String(Math.random()*1e9|0);
-  location.href='game.html?seed='+encodeURIComponent(sd)+'&mode='+GM[gi]+'&diff='+DF[di]+'&rd='+rd;};
+  location.href='game.html?seed='+encodeURIComponent(sd)+'&mode='+GM[gi]+'&diff='+DF[di]+'&rd='+VS.rd;};
 </script>
 </body>
 </html>
