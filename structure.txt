@@ -1,18 +1,18 @@
-ForgeCraft - structure (v1.2)   [formerly Quadra Blocks]
-index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options; Quit)
-home.css   : title screen styling (FORGECRAFT logo)
-game.html  : game page (HUD bars, hotbar, inventories, crafting table, Game Menu with Advancements / Statistics / Options, F3 debug screen)
+ForgeCraft - structure (v1.3)
+index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options > Video Settings; Quit)
+home.css   : title screen styling
+game.html  : game page (HUD, hotbar, inventories, crafting table, Game Menu, option panels, F3 debug screen)
 style.css  : game UI styling
-app.js     : tall world, biomes, oceans, caves, ravines, ores by depth, villages, ruins, mineshafts, desert temples, igloos,
-             physics + swimming, hands + 3D items, dropped items, mobs + AI, arrows + bow, explosions, boats, crafting, day-night, survival
+app.js     : tall world, caves, structures, section streaming, physics + swimming, hands + 3D items, mobs + AI, bow, crafting, survival
 
-v1.2 done:
-[x] renamed to ForgeCraft (title, logo, menus, footer, saved options key)
-[x] world height like Minecraft: y -64 .. 319 (384 blocks), sea level 62, mountains up to ~y 190 with snow caps
-[x] bedrock floor (breakable only in creative); creative player can dig through it, fall out of the world and dies (void)
-[x] deepslate below y 0 (mixed zone 0..8), ores placed by real depth (diamond/redstone low, coal high, emerald on mountains)
-[x] caves: tunnels, big caverns, ravines open to the sky; hostile mobs spawn in dark underground areas
-[x] abandoned mineshafts (3x3 corridors, wooden supports, vertical entrance shaft)
-[x] desert temple (stepped sandstone pyramid, blue cross floor, hidden shaft + gold treasure room); igloos in snow biomes
-[x] UI: new Game Menu (Advancements, Statistics, Options with FOV + sensitivity, camera), F3 debug screen, item name popup
+v1.3 done:
+[x] Options > Video Settings (title screen and in game, saved in localStorage "fc_video"): render distance, render scale,
+    brightness, smooth lighting, anti-aliasing, anisotropic filtering, clouds, particles, view bobbing, fullscreen; Controls list
+[x] sharper graphics: MSAA, mipmapped padded texture atlas (no shimmer/bleeding) + anisotropy, per-vertex ambient occlusion
+    (smooth lighting with quad flipping), scrolling cloud layer, brightness control, render scale (default 1.25 on 1x screens)
+[x] controls lag: world work is time-sliced (~3 ms data + ~4 ms meshes per frame), cheaper meshing (buried blocks skipped),
+    raw mouse input (unadjustedMovement) when the browser supports it
+[x] phased loading: terrain data and 16x16x16 sections load nearest first, then what you look at, then behind you
+[x] vertical streaming: only sections within +-3 of your height + the visible terrain band are built; digging down loads
+    the next 3 sections (48 blocks) ahead; deep underground the far surface is released; sections you left are freed
 Not done yet: lava, water caves, furnace + smelting, tool durability, feather for arrows, stairs/slabs/glass
