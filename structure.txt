@@ -1,4 +1,4 @@
-ForgeCraft - structure (v1.3)
+ForgeCraft - structure (v1.4)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options > Video Settings; Quit)
 home.css   : title screen styling
 game.html  : game page (HUD, hotbar, inventories, crafting table, Game Menu, option panels, F3 debug screen)
@@ -15,4 +15,9 @@ v1.3 done:
 [x] phased loading: terrain data and 16x16x16 sections load nearest first, then what you look at, then behind you
 [x] vertical streaming: only sections within +-3 of your height + the visible terrain band are built; digging down loads
     the next 3 sections (48 blocks) ahead; deep underground the far surface is released; sections you left are freed
+v1.4 fixes:
+[x] terrain: removed the coast discontinuity that made sheer walls / "far lands" valleys; mountains are now low and smooth (max step between neighbouring columns = 3 blocks)
+[x] structures much rarer and far apart (village at most one per 16x16 chunks, mineshaft networks one per 12x12, temples/igloos/ruins rare) and only on flat ground
+[x] ravines rare (only in some regions, tapering ends)
+[x] water: wading is slow (1.26 b/s even with Ctrl), holding W + Space can no longer lift you out of the water or run over it; swim mode (double-tap W) is the way to cross
 Not done yet: lava, water caves, furnace + smelting, tool durability, feather for arrows, stairs/slabs/glass
