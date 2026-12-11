@@ -98,17 +98,22 @@ const hash=(x,z)=>{const n=Math.sin(x*127.1+z*311.7+SEED*17.13)*43758.5453;retur
 function vn(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,s=t=>t*t*(3-2*t);
   const a=hash(xi,zi),b=hash(xi+1,zi),c=hash(xi,zi+1),d=hash(xi+1,zi+1),u=s(xf),v=s(zf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
 const biome=(x,z)=>{const t=vn(x/160+500,z/160+500),m=vn(x/110-300,z/110-300);return t>.66?'desert':t<.32?'snow':(m>.55?'forest':'plains');};
-const heightAt=(x,z)=>{let h=13+vn(x/40,z/40)*20+vn(x/12,z/12)*5+vn(x/4,z/4)*1.5;const o=vn(x/220+900,z/220+900);if(o<.36)h-=(.36-o)*140;else h+=Math.max(0,vn(x/110+300,z/110-200)-.6)*330;return Math.max(60,Math.floor(h+SH));};
+const heightAt=(x,z)=>{let h=13+vn(x/40,z/40)*20+vn(x/12,z/12)*5+vn(x/4,z/4)*1.5;const o=vn(x/220+900,z/220+900);
+  if(o<.36)h-=(.36-o)*140;                                                         // oceans: continuous at the coast
+  const land=Math.min(1,Math.max(0,(o-.36)/.12)),m=Math.min(1,Math.max(0,(vn(x/170+300,z/170-200)-.62)/.3));
+  h+=m*m*(3-2*m)*50*land;                                                          // low rolling mountains, faded out near the sea
+  return Math.max(60,Math.floor(h+SH));};
 const isTree=(x,z,h)=>{const a=x&15,b=z&15;if(!(a>1&&a<14&&b>1&&b<14&&h>SEA+1&&h<SEA+26))return false;const bi=biome(x,z);return bi!=='desert'&&hash(x*1.7+9,z*2.3+4)>(bi==='forest'?.955:bi==='snow'?.99:.985);};
 const chunks=new Map(),saved=new Map(),ck=(x,z)=>x+','+z;
 function get(x,y,z){if(y<0)return 0;if(y>=H)return 0;const c=chunks.get(ck(x>>4,z>>4));return c?c.d[(y*CS+(z&15))*CS+(x&15)]:1;}
 const solid=(x,y,z)=>{const b=get(x,y,z);return b!==0&&b!==WATER;};
 // ---- structures: villages (3x3 chunks: well in the middle, one house per chunk) and ruined towers
-function village(cx,cz){const rx=Math.floor(cx/7),rz=Math.floor(cz/7);if(hash(rx*17.3,rz*29.7)<.3)return null;
-  const ccx=rx*7+2+(hash(rx*5.1,rz*7.3)*3|0),ccz=rz*7+2+(hash(rx*9.7,rz*3.1)*3|0);
+function flatAt(wx,wz,r,tol){const h=heightAt(wx,wz);for(const [a,b] of [[-r,-r],[r,-r],[-r,r],[r,r]])if(Math.abs(heightAt(wx+a,wz+b)-h)>tol)return false;return true;}
+function village(cx,cz){const rx=Math.floor(cx/16),rz=Math.floor(cz/16);if(hash(rx*17.3,rz*29.7)<.35)return null;      // at most one village per 16x16 chunks
+  const ccx=rx*16+3+(hash(rx*5.1,rz*7.3)*10|0),ccz=rz*16+3+(hash(rx*9.7,rz*3.1)*10|0);
   if(Math.abs(cx-ccx)>1||Math.abs(cz-ccz)>1)return null;
-  const hc=heightAt(ccx*CS+8,ccz*CS+8);if(hc<=SEA+2||hc>SEA+14)return null;return{center:cx===ccx&&cz===ccz,hc};}
-function ruinAt(cx,cz){if(hash(cx*13.1+7.7,cz*3.7+1.3)<.965||village(cx,cz))return 0;const h=heightAt(cx*CS+7,cz*CS+7);return(h>SEA+2&&h<SEA+16)?h:0;}
+  const hc=heightAt(ccx*CS+8,ccz*CS+8);if(hc<=SEA+2||hc>SEA+14||!flatAt(ccx*CS+8,ccz*CS+8,20,12))return null;return{center:cx===ccx&&cz===ccz,hc};}
+function ruinAt(cx,cz){if(hash(cx*13.1+7.7,cz*3.7+1.3)<.994||village(cx,cz))return 0;const h=heightAt(cx*CS+7,cz*CS+7);return(h>SEA+2&&h<SEA+16&&flatAt(cx*CS+7,cz*CS+7,6,3))?h:0;}
 function flat(S,cx,cz,a,b,hc,fl){for(let lx=a;lx<=b;lx++)for(let lz=a;lz<=b;lz++){const h=heightAt(cx*CS+lx,cz*CS+lz);
   for(let y=h+1;y<hc;y++)S(lx,y,lz,DIRT);for(let y=hc+1;y<=Math.max(h,hc+10);y++)S(lx,y,lz,0);S(lx,hc,lz,fl);}}
 function structures(d,cx,cz){
@@ -137,8 +142,8 @@ function tri(L,n,cell,lx,lz,y){const fx=lx/cell,fz=lz/cell,fy=y/cell,ix=fx|0,iz=
   const a=L[i0]*(1-tx)+L[i0+1]*tx,b=L[i0+n]*(1-tx)+L[i0+n+1]*tx,c=L[i1]*(1-tx)+L[i1+1]*tx,d=L[i1+n]*(1-tx)+L[i1+n+1]*tx;
   return(a*(1-tz)+b*tz)*(1-ty)+(c*(1-tz)+d*tz)*ty;}
 function featAt(cx,cz){if(village(cx,cz))return 0;const bi=biome(cx*CS+8,cz*CS+8),r=hash(cx*9.1+3.3,cz*6.7+5.1);
-  if(bi!=='desert'&&bi!=='snow')return 0;if(r<(bi==='desert'?.8:.88))return 0;
-  const h=heightAt(cx*CS+8,cz*CS+8);if(h<=SEA+2||h>=SEA+16)return 0;return bi==='desert'?h:-h;}
+  if(bi!=='desert'&&bi!=='snow')return 0;if(r<(bi==='desert'?.94:.95))return 0;
+  const h=heightAt(cx*CS+8,cz*CS+8);if(h<=SEA+2||h>=SEA+16||!flatAt(cx*CS+8,cz*CS+8,8,4))return 0;return bi==='desert'?h:-h;}
 function buildTemple(S,cx,cz,hc){flat(S,cx,cz,0,15,hc,SAND);
   for(let k=0;k<8;k++)for(let i=k;i<15-k;i++)for(let j=k;j<15-k;j++)S(i,hc+1+k,j,((i+j+k)%5==0)?B.rsd:SANDSTONE);
   for(let i=4;i<=10;i++)for(let j=4;j<=10;j++){for(let y=1;y<=5;y++)S(i,hc+y,j,0);S(i,hc,j,(i==7||j==7)?B['tBlue Terracotta']:SANDSTONE);}
@@ -150,8 +155,8 @@ function buildIgloo(S,cx,cz,hc){flat(S,cx,cz,3,12,hc,SNOW);
   for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)for(let dy=0;dy<=3;dy++){const d=Math.hypot(dx,dy,dz);if(d<=3.4&&d>2.4)S(8+dx,hc+1+dy,8+dz,SNOW);}
   for(let y=1;y<=2;y++)S(8,hc+y,5,0);S(7,hc+1,10,TABLE);S(9,hc+1,10,BED);}
 // abandoned mineshafts: 3x3 corridors with wooden supports every 4 blocks, one vertical entrance shaft per network
-function mine(S,d,cx,cz){const rx=Math.floor(cx/5),rz=Math.floor(cz/5);if(hash(rx*7.7+1,rz*3.3+2)<.45)return;
-  const cx0=rx*5+((hash(rx*2.1+4,rz*5.3+1)*5)|0),cz0=rz*5+((hash(rx*8.3+2,rz*1.9+7)*5)|0),
+function mine(S,d,cx,cz){const rx=Math.floor(cx/12),rz=Math.floor(cz/12);if(hash(rx*7.7+1,rz*3.3+2)<.5)return;
+  const cx0=rx*12+((hash(rx*2.1+4,rz*5.3+1)*12)|0),cz0=rz*12+((hash(rx*8.3+2,rz*1.9+7)*12)|0),
     x0=cx0*CS+2+((hash(rx*6.1,rz*9.9)*12)|0),z0=cz0*CS+2+((hash(rx*3.9,rz*7.1)*12)|0),y0=84+((hash(rx*4.7+8,rz*6.1+3)*24)|0),bx=cx*CS,bz=cz*CS;
   const G=(lx,y,lz)=>d[(y*CS+lz)*CS+lx];
   const seg=(ax,lx,lz,t)=>{const sup=t%4===0;for(let o=-1;o<=1;o++){const X=ax?lx:lx+o,Z=ax?lz+o:lz;
@@ -180,8 +185,8 @@ function genChunk(cx,cz){const key=ck(cx,cz);let d=saved.get(key);
       if(h>SEA+2){const yt=Math.min(h-1,200);
         for(let y=10;y<=yt;y++){const i=(y*CS+lz)*CS+lx,b0=d[i];if(!b0||b0===WATER||b0===BEDROCK)continue;
           if((Math.abs(tri(LA,3,8,lx,lz,y)-.5)<.065&&Math.abs(tri(LB,3,8,lx,lz,y)-.5)<.065)||(y<yt-6&&tri(LC,2,16,lx,lz,y)>.92))d[i]=0;}   // tunnels + big caverns
-        const rv=Math.abs(vn(x/45+700,z/45+700)-.5);
-        if(rv<.03)for(let y=Math.max(70,h-60);y<=h;y++)if(rv<.03*(1-(h-y)/60)){const i=(y*CS+lz)*CS+lx;if(d[i]!==BEDROCK)d[i]=0;}}   // ravines open to the sky
+        const rv=Math.abs(vn(x/45+700,z/45+700)-.5),rw=.014*Math.max(0,(vn(x/260+50,z/260+90)-.64)/.36);
+        if(rv<rw)for(let y=Math.max(70,h-45);y<=h;y++)if(rv<rw*(1-(h-y)/45)){const i=(y*CS+lz)*CS+lx;if(d[i]!==BEDROCK)d[i]=0;}}   // ravines open to the sky
       for(let y=5;y<h-4;y++){const i=(y*CS+lz)*CS+lx,b=d[i];if(b!==STONE&&b!==DEEPSLATE)continue;const o=oreAt(x,y,z,b===DEEPSLATE);if(o)d[i]=o;}
       if(h<SEA){const q=vn(x/6,z/6);if(q>.72)d[(h*CS+lz)*CS+lx]=B.grav;else if(q<.2)d[(h*CS+lz)*CS+lx]=B.clay;}
       for(let y=h+1;y<=SEA;y++)d[(y*CS+lz)*CS+lx]=WATER;
@@ -772,7 +777,7 @@ function loop(now){requestAnimationFrame(loop);
   const f=riding?0:(keys.KeyW?1:0)-(keys.KeyS?1:0),s=riding?0:(keys.KeyD?1:0)-(keys.KeyA?1:0),sp=keys.ControlLeft?8:(fly?10:4.5);
   const mx=-Math.sin(yaw)*f+Math.cos(yaw)*s,mz=-Math.cos(yaw)*f-Math.sin(yaw)*s,l=Math.hypot(mx,mz)||1;
   p.vx=mx/l*sp;p.vz=mz/l*sp;if(pk.t>0){pk.t-=dt;p.vx+=pk.x;p.vz+=pk.z;}
-  const fx=Math.floor(p.x),fz=Math.floor(p.z),head=get(fx,Math.floor(p.y+(swimming?.4:1.62)),fz)===WATER,inW=get(fx,Math.floor(p.y+.4),fz)===WATER||(!p.og&&get(fx,Math.floor(p.y-.8),fz)===WATER);underwater=head;wetNow=inW;
+  const fx=Math.floor(p.x),fz=Math.floor(p.z),head=get(fx,Math.floor(p.y+(swimming?.4:1.62)),fz)===WATER,inW=get(fx,Math.floor(p.y+.4),fz)===WATER||(!p.og&&get(fx,Math.floor(p.y-1.3),fz)===WATER);underwater=head;wetNow=inW;
   if(swimming){const bodyW=get(fx,Math.floor(p.y+.1),fz)===WATER,act=keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.Space||keys.ShiftLeft;
     swimOff=(bodyW&&act)?0:swimOff+dt;
     if((!bodyW&&swimOff>.25)||swimOff>2.5||fly||riding){swimming=false;p.h=1.8;let n=0;while(hit(p)&&n++<6)p.y+=.25;}}
@@ -785,7 +790,8 @@ function loop(now){requestAnimationFrame(loop);
     if(f>0&&solid(ax,Math.floor(p.y+.3),az)&&!solid(ax,Math.floor(p.y+1.3),az))p.vy=5.5;}
   else if(inW){const wf=keys.ControlLeft?.158:.28;p.vx*=wf;p.vz*=wf;p.vy=Math.max(p.vy*(1-3*dt)-6*dt,-3);
     if(keys.Space){p.vy=head?2.4:1.4;const k=keys.KeyW?1:0,ax=Math.floor(p.x-Math.sin(yaw)*.7*k),az=Math.floor(p.z-Math.cos(yaw)*.7*k);
-      if(!head&&k&&solid(ax,Math.floor(p.y+.3),az)&&!solid(ax,Math.floor(p.y+1.3),az))p.vy=5.5;}
+      if(!head&&k&&solid(ax,Math.floor(p.y+.3),az)&&!solid(ax,Math.floor(p.y+1.3),az))p.vy=5.5;
+      if(p.vy<5&&!head&&p.y+1.62>SEA+1.15&&p.vy>0)p.vy=0;}   // floating: cannot rise out of the water by holding Space
     if(keys.ShiftLeft)p.vy=-3;}
   else{p.vy=Math.max(p.vy-26*dt,-30);if(keys.Space&&p.og){p.vy=8.5;p.og=false;}}
   mv(p,'x',p.vx*dt);mv(p,'z',p.vz*dt);mv(p,'y',p.vy*dt);
