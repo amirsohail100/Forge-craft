@@ -4,7 +4,7 @@ let SEED=0;const SEEDSTR=Q.get('seed')||String(Math.random()*1e9|0),MODE=Q.get('
 for(const c of SEEDSTR)SEED=(SEED*31+c.charCodeAt(0))%100003;
 const VS=Object.assign({rd:6,ao:1,aa:1,scale:devicePixelRatio<1.5?1.25:1,bright:30,clouds:1,part:2,aniso:4,bob:1},(()=>{try{return JSON.parse(localStorage.getItem('fc_video')||'{}');}catch(e){return{};}})());
 let RD=Math.max(2,Math.min(16,+Q.get('rd')||VS.rd));VS.rd=RD;const CS=16,H=384,$=id=>document.getElementById(id);
-const GRASS=1,DIRT=2,STONE=3,SAND=4,WOOD=5,LEAVES=6,PLANK=7,WATER=8,COBBLE=9,DEEPSLATE=10,BRICKS=11,SBRICK=12,SANDSTONE=13,SNOW=14,DBRICK=15,BED=16,TABLE=17,WOOL=18;
+const GRASS=1,DIRT=2,STONE=3,SAND=4,WOOD=5,LEAVES=6,PLANK=7,WATER=8,COBBLE=9,DEEPSLATE=10,BRICKS=11,SBRICK=12,SANDSTONE=13,SNOW=14,DBRICK=15,BED=16,TABLE=17,WOOL=18,DOOR=97,DOORO=98;
 const BT={1:[0,2,1],2:[2,2,2],3:[3,3,3],4:[4,4,4],5:[6,6,5],6:[7,7,7],7:[8,8,8],8:[9,9,9],9:[10,10,10],10:[11,11,11],11:[12,12,12],12:[13,13,13],13:[14,14,14],14:[15,15,15],15:[16,16,16],16:[17,8,17],17:[18,8,19],18:[20,20,20]};
 const SH=106,SEA=126,HARD=[0,.6,.5,1.5,.5,1,.2,.8,0,2,3,2,1.5,.8,.2,3.5,.5,2.5,.8],NAMES=['Empty hand','Grass','Dirt','Stone','Sand','Wood','Leaves','Planks','Water','Cobblestone','Deepslate','Bricks','Stone Bricks','Sandstone','Snow','Deepslate Bricks','Bed','Crafting Table','Wool'];
 const DROP={3:9,1:2,6:0},DMG={easy:2,normal:3,hard:5},ZCAP={easy:4,normal:6,hard:9},ATK={101:2,102:2,103:3,104:3,105:4,106:5},PICKB=new Set([3,9,10,11,12,13,15]),AXEB=new Set([5,7,17]),
@@ -12,11 +12,16 @@ const DROP={3:9,1:2,6:0},DMG={easy:2,normal:3,hard:5},ZCAP={easy:4,normal:6,hard
 
 // ---- own procedural textures
 let rs=1337;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
-const atlas=document.createElement('canvas');atlas.width=2048;atlas.height=16;
+const atlas=document.createElement('canvas');atlas.width=512;atlas.height=256;   // 16 x 8 tiles, 32x32 px each
 const cx=atlas.getContext('2d');
-function tile(i,base,v,fn){for(let y=0;y<16;y++)for(let x=0;x<16;x++){
-  const c=fn?fn(x,y,base):base,d=(rnd()-.5)*v,k=a=>Math.max(0,Math.min(255,a+d))|0;
-  cx.fillStyle=`rgb(${k(c[0])},${k(c[1])},${k(c[2])})`;cx.fillRect(i*16+x,y,1,1);}}
+// periodic value noise (cell c px over the 32px tile): soft blotches + fine grain, and neighbouring blocks join without seams
+const pn=(x,y,c,sd)=>{const n=32/c,fx=x/c,fy=y/c,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,s=t=>t*t*(3-2*t),
+  h=(a,b)=>{const q=Math.sin((((a%n)+n)%n+sd*7.1)*127.1+(((b%n)+n)%n+sd*3.7)*311.7)*43758.5453;return q-Math.floor(q);};
+  const a=h(ix,iy),b=h(ix+1,iy),e=h(ix,iy+1),f=h(ix+1,iy+1),u=s(tx),w=s(ty);return a+(b-a)*u+(e-a)*w+(a-b-e+f)*u*w;};
+function tile(i,base,v,fn){const ox=(i%16)*32,oy=(i>>4)*32;
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
+    const c=fn?fn(x>>1,y>>1,base):base,nz=(pn(x,y,8,i)*.5+pn(x,y,4,i+50)*.35+rnd()*.15-.5)*v*1.3,k=a=>Math.max(0,Math.min(255,a+nz))|0;
+    cx.fillStyle=`rgb(${k(c[0])},${k(c[1])},${k(c[2])})`;cx.fillRect(ox+x,oy+y,1,1);}}
 tile(0,[96,168,56],34);
 tile(1,[134,96,60],30,(x,y,b)=>y<4+(x*7%3)?[96,168,56]:b);
 tile(2,[134,96,60],30);
@@ -41,7 +46,7 @@ tile(19,[160,120,70],20,(x,y,b)=>y<3?[110,75,38]:(y>9&&x%4<2?[90,90,95]:b));
 tile(20,[238,238,238],12);
 // ---- block library: nb() makes id + texture + name + hardness; cat 0 building, 1 natural, 2 colored
 const B={},CAT=[[],[],[]];let TC=21;
-function nb(key,name,cat,base,v,fn,hard,flag,top){const id=19+Object.keys(B).length;if(id>98)return 0;const t=TC++;tile(t,base,v,fn);let tt=t;
+function nb(key,name,cat,base,v,fn,hard,flag,top){const id=19+Object.keys(B).length;if(id>96)return 0;const t=TC++;tile(t,base,v,fn);let tt=t;
   if(top){tt=TC++;tile(tt,top[0],top[1],top[2]);}
   B[key]=id;BT[id]=[tt,tt,t];NAMES[id]=name;HARD[id]=hard;CAT[cat].push(id);if(flag==='p')PICKB.add(id);if(flag==='a')AXEB.add(id);return id;}
 const ST=[125,125,125],DS=[64,64,72],OPX=new Set(['3,3','4,3','3,4','10,5','11,5','10,6','6,10','7,10','6,11','12,11','13,11','5,6']);
@@ -72,21 +77,23 @@ nb('slog','Spruce Log',1,[74,52,28],18,bark([50,32,14]),1.5,'a',[[130,100,60],14
 nb('blog','Birch Log',1,[216,215,210],12,bark([40,40,40]),1.5,'a',[[196,176,120],14,ring([160,140,90])]);
 nb('netr','Netherrack',1,[111,54,53],26,null,.5,'p');nb('obsi','Obsidian',1,[20,18,29],8,null,10,'p');nb('glow','Glowstone',1,[171,131,84],34,null,.5);
 const BEDROCK=99;tile(TC,[40,40,40],60,spk([20,20,20],5));BT[99]=[TC,TC,TC];TC++;NAMES[99]='Bedrock';HARD[99]=1e9;
+tile(TC,[150,110,60],16,(x,y,b)=>(y%5==4||x%7==0||x%7==6)?[90,62,30]:(y>6&&y<10&&x>9&&x<13)?[210,200,120]:b);BT[97]=[TC,TC,TC];BT[98]=[TC,TC,TC];TC++;NAMES[97]=NAMES[98]='Door';HARD[97]=HARD[98]=1.2;AXEB.add(97);AXEB.add(98);DROP[98]=97;
 // colored blocks: wool (white wool already exists), concrete, terracotta
 const COL=[['White',[238,238,238]],['Orange',[240,118,19]],['Magenta',[189,68,179]],['Light Blue',[58,175,217]],['Yellow',[248,197,39]],['Lime',[112,185,25]],['Pink',[237,141,172]],['Gray',[62,68,71]],
   ['Light Gray',[142,142,134]],['Cyan',[21,137,145]],['Purple',[121,42,172]],['Blue',[53,57,157]],['Brown',[114,71,40]],['Green',[84,109,27]],['Red',[160,39,34]],['Black',[24,26,32]]];
 COL.slice(1).forEach(([n,c])=>nb('w'+n,n+' Wool',2,c,10,wv,.8));
 COL.forEach(([n,c])=>nb('c'+n,n+' Concrete',2,c,5,null,1.8,'p'));
-[['Terracotta',[152,94,67]],['White Terracotta',[209,178,161]],['Red Terracotta',[143,61,46]],['Brown Terracotta',[77,51,36]],['Black Terracotta',[37,22,16]],['Blue Terracotta',[74,59,91]],['Green Terracotta',[76,83,42]],['Pink Terracotta',[161,78,78]]]
+[['Terracotta',[152,94,67]],['White Terracotta',[209,178,161]],['Red Terracotta',[143,61,46]],['Brown Terracotta',[77,51,36]],['Black Terracotta',[37,22,16]],['Blue Terracotta',[74,59,91]]]
   .forEach(([n,c])=>nb('t'+n,n,2,c,12,null,1.25,'p'));
 const nearest=t=>{t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t;};
 const atlasURL=atlas.toDataURL();
-// padded atlas: every 16px tile sits in a 32px cell with 8px of wrap-around padding, so mipmaps never bleed between blocks
-const atlasP=document.createElement('canvas');atlasP.width=4096;atlasP.height=16;
-{const q=atlasP.getContext('2d');for(let i=0;i<128;i++){q.drawImage(atlas,i*16,0,16,16,i*32+8,0,16,16);q.drawImage(atlas,i*16+8,0,8,16,i*32,0,8,16);q.drawImage(atlas,i*16,0,8,16,i*32+24,0,8,16);}}
+// padded atlas: each 32px tile sits in a 64px cell with 16px of wrap-around padding, so mipmaps never bleed between blocks
+const atlasP=document.createElement('canvas');atlasP.width=1024;atlasP.height=512;
+{const q=atlasP.getContext('2d');for(let i=0;i<128;i++){const x0=(i%16)*64,y0=(i>>4)*64,sx=(i%16)*32,sy=(i>>4)*32;q.save();q.beginPath();q.rect(x0,y0,64,64);q.clip();
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)q.drawImage(atlas,sx,sy,32,32,x0+16+a*32,y0+16+b*32,32,32);q.restore();}}
 const tex=new THREE.CanvasTexture(atlasP);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestMipmapLinearFilter;tex.anisotropy=VS.aniso;
 const tm=[];
-function tileMat(i){if(!tm[i]){const t=tex.clone();t.needsUpdate=true;t.repeat.set(16/4096,1);t.offset.set((i*32+8)/4096,0);tm[i]=new THREE.MeshBasicMaterial({map:t});}return tm[i];}
+function tileMat(i){if(!tm[i]){const t=tex.clone();t.needsUpdate=true;t.repeat.set(32/1024,32/512);t.offset.set(((i%16)*64+16)/1024,1-((((i>>4)*64)+48)/512));tm[i]=new THREE.MeshBasicMaterial({map:t});}return tm[i];}
 function blockMesh(id,s){const b=BT[id],sh=[.8,.8,1,.5,.9,.9],tl=[b[2],b[2],b[0],b[1],b[2],b[2]];
   return new THREE.Mesh(new THREE.BoxGeometry(s,s,s),tl.map((t,i)=>{const m=tileMat(t).clone();m.color.setScalar(sh[i]);return m;}));}
 const order=[...Array(256).keys()].sort(()=>rnd()-.5),crackTex=[];
@@ -97,7 +104,13 @@ for(let s=0;s<10;s++){const c=document.createElement('canvas');c.width=c.height=
 const hash=(x,z)=>{const n=Math.sin(x*127.1+z*311.7+SEED*17.13)*43758.5453;return n-Math.floor(n);};
 function vn(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,s=t=>t*t*(3-2*t);
   const a=hash(xi,zi),b=hash(xi+1,zi),c=hash(xi,zi+1),d=hash(xi+1,zi+1),u=s(xf),v=s(zf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
-const biome=(x,z)=>{const t=vn(x/160+500,z/160+500),m=vn(x/110-300,z/110-300);return t>.66?'desert':t<.32?'snow':(m>.55?'forest':'plains');};
+// biomes: jittered 256-block cells, climate from a very low-frequency noise at the cell centre, lightly wobbled borders
+const BCELL=256,bcache=new Map();
+function biomeCell(ix,iz){const k=ix+','+iz;let c=bcache.get(k);if(c)return c;
+  const x0=(ix+.15+hash(ix*3.7+11,iz*5.3+7)*.7)*BCELL,z0=(iz+.15+hash(ix*7.1+3,iz*2.9+19)*.7)*BCELL,t=vn(x0/520+500,z0/520+500),m=hash(ix*9.1+2,iz*4.7+5);
+  c={x:x0,z:z0,type:t>.7?'desert':t<.27?'snow':(m>.5?'forest':'plains')};bcache.set(k,c);return c;}
+function biome(x,z){const wx=x+vn(x/60+13,z/60+27)*24-12,wz=z+vn(x/60+91,z/60+5)*24-12,ix=Math.floor(wx/BCELL),iz=Math.floor(wz/BCELL);let best=1e18,bt='plains';
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=biomeCell(ix+a,iz+b),d=(wx-c.x)*(wx-c.x)+(wz-c.z)*(wz-c.z);if(d<best){best=d;bt=c.type;}}return bt;}
 const heightAt=(x,z)=>{let h=13+vn(x/40,z/40)*20+vn(x/12,z/12)*5+vn(x/4,z/4)*1.5;const o=vn(x/220+900,z/220+900);
   if(o<.36)h-=(.36-o)*140;                                                         // oceans: continuous at the coast
   const land=Math.min(1,Math.max(0,(o-.36)/.12)),m=Math.min(1,Math.max(0,(vn(x/170+300,z/170-200)-.62)/.3));
@@ -106,7 +119,7 @@ const heightAt=(x,z)=>{let h=13+vn(x/40,z/40)*20+vn(x/12,z/12)*5+vn(x/4,z/4)*1.5
 const isTree=(x,z,h)=>{const a=x&15,b=z&15;if(!(a>1&&a<14&&b>1&&b<14&&h>SEA+1&&h<SEA+26))return false;const bi=biome(x,z);return bi!=='desert'&&hash(x*1.7+9,z*2.3+4)>(bi==='forest'?.955:bi==='snow'?.99:.985);};
 const chunks=new Map(),saved=new Map(),ck=(x,z)=>x+','+z;
 function get(x,y,z){if(y<0)return 0;if(y>=H)return 0;const c=chunks.get(ck(x>>4,z>>4));return c?c.d[(y*CS+(z&15))*CS+(x&15)]:1;}
-const solid=(x,y,z)=>{const b=get(x,y,z);return b!==0&&b!==WATER;};
+const solid=(x,y,z)=>{const b=get(x,y,z);return b!==0&&b!==WATER&&b!==DOORO;};
 // ---- structures: villages (3x3 chunks: well in the middle, one house per chunk) and ruined towers
 function flatAt(wx,wz,r,tol){const h=heightAt(wx,wz);for(const [a,b] of [[-r,-r],[r,-r],[-r,r],[r,r]])if(Math.abs(heightAt(wx+a,wz+b)-h)>tol)return false;return true;}
 function village(cx,cz){const rx=Math.floor(cx/16),rz=Math.floor(cz/16);if(hash(rx*17.3,rz*29.7)<.35)return null;      // at most one village per 16x16 chunks
@@ -116,25 +129,41 @@ function village(cx,cz){const rx=Math.floor(cx/16),rz=Math.floor(cz/16);if(hash(
 function ruinAt(cx,cz){if(hash(cx*13.1+7.7,cz*3.7+1.3)<.994||village(cx,cz))return 0;const h=heightAt(cx*CS+7,cz*CS+7);return(h>SEA+2&&h<SEA+16&&flatAt(cx*CS+7,cz*CS+7,6,3))?h:0;}
 function flat(S,cx,cz,a,b,hc,fl){for(let lx=a;lx<=b;lx++)for(let lz=a;lz<=b;lz++){const h=heightAt(cx*CS+lx,cz*CS+lz);
   for(let y=h+1;y<hc;y++)S(lx,y,lz,DIRT);for(let y=hc+1;y<=Math.max(h,hc+10);y++)S(lx,y,lz,0);S(lx,hc,lz,fl);}}
+function level(cx,cz,x0,x1,z0,z1){let m=0;for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)m=Math.max(m,heightAt(cx*CS+x,cz*CS+z));return m;}
+function lowest(cx,cz,x0,x1,z0,z1){let m=1e9;for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)m=Math.min(m,heightAt(cx*CS+x,cz*CS+z));return m;}
+// building base: only the footprint is built up (cobblestone) to the HIGHEST ground under it - never sunk into a hill, no big dirt cube
+function found(S,cx,cz,x0,x1,z0,z1,hb,fl){for(let lx=x0;lx<=x1;lx++)for(let lz=z0;lz<=z1;lz++){const h=heightAt(cx*CS+lx,cz*CS+lz);
+  for(let y=h+1;y<=hb;y++)S(lx,y,lz,fl);for(let y=hb+1;y<=hb+10;y++)S(lx,y,lz,0);}}
+function houseSpec(cx,cz){const r=hash(cx*3.3+1,cz*5.7+2),r2=hash(cx*7.9+4,cz*2.1+9),r3=hash(cx*1.3+8,cz*8.9+3),T=[[7,7,0],[5,5,1],[9,5,1],[7,5,1]][(r*4)|0],w=T[0],d=T[1];
+  return{w,d,roof:T[2],ox:Math.max(1,Math.min(15-w,((16-w)>>1)+((r2*3)|0)-1)),oz:Math.max(1,Math.min(15-d,((16-d)>>1)+((r3*3)|0)-1)),side:(r2*4)|0,wi:(r3*5)|0,ri:(((r+r2)*7)|0)%3};}
+function houseBase(cx,cz){const h=houseSpec(cx,cz),x1=h.ox+h.w-1,z1=h.oz+h.d-1,hb=level(cx,cz,h.ox,x1,h.oz,z1);return{h,hb,ok:hb-lowest(cx,cz,h.ox,x1,h.oz,z1)<=5};}
+function buildHouse(S,cx,cz,des,snow){const {h,hb,ok}=houseBase(cx,cz);if(!ok)return;       // too steep here: leave the plot empty
+  const {ox,oz,w,d}=h,walls=des?[SANDSTONE,B.rsd,SANDSTONE]:snow?[B.spl,COBBLE,B.spl,SBRICK]:[PLANK,BRICKS,SBRICK,B.spl,B.bpl],roofs=des?[SANDSTONE,B.rsd,SANDSTONE]:[PLANK,B.spl,B.dpl];
+  const wl=walls[h.wi%walls.length],rf=roofs[h.ri%roofs.length];found(S,cx,cz,ox,ox+w-1,oz,oz+d-1,hb,COBBLE);
+  const dx=h.side===2?ox:h.side===3?ox+w-1:ox+(w>>1),dz=h.side===0?oz:h.side===1?oz+d-1:oz+(d>>1);
+  for(let i=0;i<w;i++)for(let j=0;j<d;j++){const x=ox+i,z=oz+j,e=i==0||i==w-1||j==0||j==d-1,c=(i==0||i==w-1)&&(j==0||j==d-1);S(x,hb,z,e?COBBLE:PLANK);
+    if(e)for(let y=1;y<=4;y++){let b=c?WOOD:wl;
+      if(x==dx&&z==dz&&y<=2)b=DOORO;
+      else if(y==2&&!c&&(((i==0||i==w-1)&&j==(d>>1))||((j==0||j==d-1)&&i==(w>>1))))b=0;
+      S(x,hb+y,z,b);}}
+  if(h.roof===0){for(let k=0;k<=((Math.min(w,d)-1)>>1);k++)for(let i=k;i<w-k;i++)for(let j=k;j<d-k;j++)S(ox+i,hb+5+k,oz+j,rf);}
+  else if(w>=d){for(let k=0;k<=((d-1)>>1);k++)for(let i=0;i<w;i++)for(let j=k;j<d-k;j++)S(ox+i,hb+5+k,oz+j,rf);}
+  else{for(let k=0;k<=((w-1)>>1);k++)for(let j=0;j<d;j++)for(let i=k;i<w-k;i++)S(ox+i,hb+5+k,oz+j,rf);}
+  S(ox+1,hb+1,oz+d-2,TABLE);S(ox+w-2,hb+1,oz+d-2,BED);}
+function buildWell(S,cx,cz){const hb=level(cx,cz,5,9,5,9);found(S,cx,cz,5,9,5,9,hb,COBBLE);
+  for(let i=0;i<5;i++)for(let j=0;j<5;j++){const e=i%4==0||j%4==0,c=i%4==0&&j%4==0;S(5+i,hb,5+j,e?COBBLE:WATER);
+    if(!e){S(5+i,hb-1,5+j,WATER);S(5+i,hb-2,5+j,WATER);}else for(let y=1;y<=(c?3:1);y++)S(5+i,hb+y,5+j,c?WOOD:COBBLE);
+    S(5+i,hb+4,5+j,PLANK);}}
 function structures(d,cx,cz){
   const S=(lx,y,lz,b)=>{if(lx>=0&&lx<CS&&lz>=0&&lz<CS&&y>=0&&y<H)d[(y*CS+lz)*CS+lx]=b;};
   mine(S,d,cx,cz);
   const des=biome(cx*CS+8,cz*CS+8)==='desert',v=village(cx,cz);
-  if(v){const hc=v.hc;flat(S,cx,cz,3,12,hc,des?SAND:GRASS);
-    if(v.center){for(let i=0;i<5;i++)for(let j=0;j<5;j++){const e=i%4==0||j%4==0,c=i%4==0&&j%4==0;S(5+i,hc,5+j,e?COBBLE:WATER);
-        if(!e){S(5+i,hc-1,5+j,WATER);S(5+i,hc-2,5+j,WATER);}else for(let y=1;y<=(c?3:1);y++)S(5+i,hc+y,5+j,c?WOOD:COBBLE);
-        S(5+i,hc+4,5+j,PLANK);}}
-    else{const t=hash(cx*3.3+1,cz*5.7+2),wl=des?SANDSTONE:(t<.34?PLANK:t<.67?BRICKS:SBRICK);
-      for(let i=0;i<7;i++)for(let j=0;j<7;j++){const e=i%6==0||j%6==0,c=i%6==0&&j%6==0;S(4+i,hc,4+j,e?COBBLE:PLANK);
-        if(e)for(let y=1;y<=4;y++){let b=c?WOOD:wl;if(j==0&&i==3&&y<=2)b=0;if(y==2&&((i%6==0&&j==3)||(j==6&&i==3)))b=0;S(4+i,hc+y,4+j,b);}}
-      for(let k=0;k<4;k++)for(let i=k;i<7-k;i++)for(let j=k;j<7-k;j++)S(4+i,hc+5+k,4+j,PLANK);
-      S(5,hc+1,9,TABLE);S(9,hc+1,9,BED);}
-    return;}
+  if(v){const snow=biome(cx*CS+8,cz*CS+8)==='snow';if(v.center)buildWell(S,cx,cz);else buildHouse(S,cx,cz,des,snow);return;}
   const ft=featAt(cx,cz);if(ft){if(ft>0)buildTemple(S,cx,cz,ft);else buildIgloo(S,cx,cz,-ft);return;}
   const rh=ruinAt(cx,cz);
-  if(rh){flat(S,cx,cz,4,11,rh,des?SAND:GRASS);
-    for(let i=0;i<5;i++)for(let j=0;j<5;j++){S(5+i,rh,5+j,COBBLE);if(!(i%4==0||j%4==0))continue;
-      for(let y=1;y<=7;y++){if(j==0&&i==2&&y<=2)continue;if(hash(cx*31+i*7+y,cz*17+j*5)<.04+(y-1)*.07)continue;S(5+i,rh+y,5+j,(i%4==0&&j%4==0)?DBRICK:SBRICK);}}}}
+  if(rh){const hr=level(cx,cz,5,9,5,9);found(S,cx,cz,5,9,5,9,hr,COBBLE);
+    for(let i=0;i<5;i++)for(let j=0;j<5;j++){S(5+i,hr,5+j,COBBLE);if(!(i%4==0||j%4==0))continue;
+      for(let y=1;y<=7;y++){if(j==0&&i==2&&y<=2)continue;if(hash(cx*31+i*7+y,cz*17+j*5)<.04+(y-1)*.07)continue;S(5+i,hr+y,5+j,(i%4==0&&j%4==0)?DBRICK:SBRICK);}}}}
 function topOf(d){for(let y=H-1;y>0;y--){const o=y*CS*CS;for(let i=0;i<CS*CS;i++)if(d[o+i])return y+1;}return 1;}
 function lat(cx,cz,n,cell,yn,k1,k2){const L=new Float32Array(n*n*yn);for(let iy=0;iy<yn;iy++)for(let iz=0;iz<n;iz++)for(let ix=0;ix<n;ix++)
   L[(iy*n+iz)*n+ix]=hash((cx*CS+ix*cell)*1.01+iy*cell*.73+k1,(cz*CS+iz*cell)*.97+iy*cell*1.31+k2);return L;}
@@ -144,14 +173,14 @@ function tri(L,n,cell,lx,lz,y){const fx=lx/cell,fz=lz/cell,fy=y/cell,ix=fx|0,iz=
 function featAt(cx,cz){if(village(cx,cz))return 0;const bi=biome(cx*CS+8,cz*CS+8),r=hash(cx*9.1+3.3,cz*6.7+5.1);
   if(bi!=='desert'&&bi!=='snow')return 0;if(r<(bi==='desert'?.94:.95))return 0;
   const h=heightAt(cx*CS+8,cz*CS+8);if(h<=SEA+2||h>=SEA+16||!flatAt(cx*CS+8,cz*CS+8,8,4))return 0;return bi==='desert'?h:-h;}
-function buildTemple(S,cx,cz,hc){flat(S,cx,cz,0,15,hc,SAND);
+function buildTemple(S,cx,cz,h0){const hc=level(cx,cz,0,14,0,14);found(S,cx,cz,0,14,0,14,hc,SANDSTONE);
   for(let k=0;k<8;k++)for(let i=k;i<15-k;i++)for(let j=k;j<15-k;j++)S(i,hc+1+k,j,((i+j+k)%5==0)?B.rsd:SANDSTONE);
   for(let i=4;i<=10;i++)for(let j=4;j<=10;j++){for(let y=1;y<=5;y++)S(i,hc+y,j,0);S(i,hc,j,(i==7||j==7)?B['tBlue Terracotta']:SANDSTONE);}
   for(let j=0;j<=4;j++)for(let i=6;i<=8;i++)for(let y=1;y<=3;y++)S(i,hc+y,j,0);                       // entrance
   for(let i=6;i<=8;i++)for(let j=6;j<=8;j++)for(let y=hc-4;y<hc;y++)S(i,y,j,0);                      // hidden shaft under the hall
   for(let i=5;i<=9;i++)for(let j=5;j<=9;j++){for(let y=hc-7;y<=hc-5;y++)S(i,y,j,0);S(i,hc-8,j,SANDSTONE);}   // treasure room
   for(const [i,j] of [[5,5],[9,5],[5,9],[9,9]])S(i,hc-7,j,B.gbk);S(7,hc,7,B.rsd);}
-function buildIgloo(S,cx,cz,hc){flat(S,cx,cz,3,12,hc,SNOW);
+function buildIgloo(S,cx,cz,h0){const hc=level(cx,cz,5,11,5,11);found(S,cx,cz,5,11,5,11,hc,SNOW);
   for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)for(let dy=0;dy<=3;dy++){const d=Math.hypot(dx,dy,dz);if(d<=3.4&&d>2.4)S(8+dx,hc+1+dy,8+dz,SNOW);}
   for(let y=1;y<=2;y++)S(8,hc+y,5,0);S(7,hc+1,10,TABLE);S(9,hc+1,10,BED);}
 // abandoned mineshafts: 3x3 corridors with wooden supports every 4 blocks, one vertical entrance shaft per network
@@ -206,7 +235,7 @@ const FACES=[
 const UV=[[0,0],[1,0],[1,1],[0,1]],mat=new THREE.MeshBasicMaterial({map:tex,vertexColors:true});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,CS*RD*.45,CS*RD-6);
 const wmat=new THREE.MeshBasicMaterial({map:tex,vertexColors:true,transparent:true,opacity:.72,depthWrite:false});
-const NS=H/16,EMPTY=0,VR=3,OPQ=new Uint8Array(256).fill(1);OPQ[0]=0;OPQ[WATER]=0;
+const NS=H/16,EMPTY=0,VR=3,OPQ=new Uint8Array(256).fill(1);OPQ[0]=0;OPQ[WATER]=0;OPQ[DOORO]=0;
 const AOF=[.45,.65,.82,1];let buried=false;
 const colMin=(cx,cz)=>{let m=1e9;for(let a=0;a<16;a+=5)for(let b=0;b<16;b+=5)m=Math.min(m,heightAt(cx*CS+a,cz*CS+b));return m;};
 function clearSec(c,sy){const g=c.sec[sy];if(g){scene.remove(g);g.children.forEach(m=>m.geometry.dispose());}c.sec[sy]=null;}
@@ -219,13 +248,15 @@ function buildSec(c,sy){
     const i=(y*CS+lz)*CS+lx,b=d[i];if(!b)continue;
     if(lx>0&&lx<15&&lz>0&&lz<15&&y>0&&y<H-1&&OPQ[d[i+1]]&&OPQ[d[i-1]]&&OPQ[d[i+CS]]&&OPQ[d[i-CS]]&&OPQ[d[i+256]]&&OPQ[d[i-256]])continue;   // buried block: no faces
     const x=x0+lx,z=z0+lz,T=b===WATER?W:A;
+    if(b===DOORO){const t=BT[b][2],tc=(t%16)*64,tr=(t>>4)*64,a0=(tc+16.3)/1024,a1=(tc+47.7)/1024,w1=1-(tr+16.3)/512,w0=1-(tr+47.7)/512;   // open door = thin panel at the hinge side
+      for(const f of FACES){const n=A.P.length/3;for(let k=0;k<4;k++){A.P.push(x+(f.c[k][0]?.2:0),y+f.c[k][1],z+f.c[k][2]);A.U.push(UV[k][0]?a1:a0,UV[k][1]?w1:w0);A.C.push(f.s,f.s,f.s);}A.I.push(n,n+1,n+2,n,n+2,n+3);}continue;}
     for(const f of FACES){const nb=g(x+f.d[0],y+f.d[1],z+f.d[2]);if(b===WATER?nb!==0:OPQ[nb])continue;
-      const t=BT[b][f.t],u0=(t*32+8.25)/4096,u1=(t*32+23.75)/4096,n=T.P.length/3,sh=[1,1,1,1];
+      const t=BT[b][f.t],tc=(t%16)*64,tr=(t>>4)*64,u0=(tc+16.3)/1024,u1=(tc+47.7)/1024,v1=1-(tr+16.3)/512,v0=1-(tr+47.7)/512,n=T.P.length/3,sh=[1,1,1,1];
       if(AO&&b!==WATER){const ax=f.d[0]?0:f.d[1]?1:2,t1=(ax+1)%3,t2=(ax+2)%3,bx=x+f.d[0],by=y+f.d[1],bz=z+f.d[2];
         for(let k=0;k<4;k++){const c0=f.c[k],o1=[0,0,0],o2=[0,0,0];o1[t1]=c0[t1]?1:-1;o2[t2]=c0[t2]?1:-1;
           const a=OPQ[g(bx+o1[0],by+o1[1],bz+o1[2])],e=OPQ[g(bx+o2[0],by+o2[1],bz+o2[2])],h=OPQ[g(bx+o1[0]+o2[0],by+o1[1]+o2[1],bz+o1[2]+o2[2])];
           sh[k]=AOF[(a&&e)?0:3-(a+e+h)];}}
-      for(let k=0;k<4;k++){T.P.push(x+f.c[k][0],y+f.c[k][1],z+f.c[k][2]);T.U.push(UV[k][0]?u1:u0,UV[k][1]);const v=f.s*sh[k];T.C.push(v,v,v);}
+      for(let k=0;k<4;k++){T.P.push(x+f.c[k][0],y+f.c[k][1],z+f.c[k][2]);T.U.push(UV[k][0]?u1:u0,UV[k][1]?v1:v0);const v=f.s*sh[k];T.C.push(v,v,v);}
       if(sh[0]+sh[2]<sh[1]+sh[3])T.I.push(n+1,n+2,n+3,n+1,n+3,n);else T.I.push(n,n+1,n+2,n,n+2,n+3);}}
   const grp=new THREE.Group();
   for(const [T,m] of [[A,mat],[W,wmat]]){if(!T.I.length)continue;const geo=new THREE.BufferGeometry();
@@ -279,13 +310,14 @@ const cloudTex=(()=>{const c=document.createElement('canvas');c.width=c.height=6
   for(let i=0;i<90;i++){const x=(Math.random()*64)|0,y=(Math.random()*64)|0,w=3+((Math.random()*8)|0),h=2+((Math.random()*4)|0);g.fillRect(x,y,w,h);g.fillRect((x+w)%64,y,2,h);}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.repeat.set(3,3);return t;})();
 const cloudMat=new THREE.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:.85,fog:false,depthWrite:false,side:THREE.DoubleSide}),cloud=new THREE.Mesh(new THREE.PlaneGeometry(1536,1536),cloudMat);
+const RAINC=new THREE.Color(.45,.5,.56);
 cloud.rotation.x=-Math.PI/2;cloud.position.y=SEA+80;cloud.visible=!!VS.clouds;scene.add(cloud);
 // ---- day-night
 const SKYD=new THREE.Color(0x87ceeb),SKYN=new THREE.Color(0x070b1f),DUSK=new THREE.Color(0xff8a4c);let dayT=.3,underwater=false,daylight=1,wetNow=false,air=10,airT=0,swimming=false,lastW=0,swimOff=0;
 function updSky(dt){
   dayT=(dayT+dt/300)%1;const a=(dayT-.25)*Math.PI*2,sh=Math.sin(a),d=Math.min(1,Math.max(.12,sh*1.6+.5));daylight=d;
-  const col=SKYN.clone().lerp(SKYD,(d-.12)/.88).lerp(DUSK,Math.max(0,1-Math.abs(sh)*4)*.5);
-  scene.background.copy(col);scene.fog.color.copy(col);if(underwater){scene.fog.color.setRGB(.1*d,.3*d,.6*d);scene.background.copy(scene.fog.color);}{const kk=(.2+.8*d)+(1-(.2+.8*d))*VS.bright/100*.6;mat.color.setScalar(kk);wmat.color.setScalar(kk);cloudMat.color.setScalar(.3+.7*d);}amb.intensity=.25+.65*d;sunL.intensity=.7*d;
+  const col=SKYN.clone().lerp(SKYD,(d-.12)/.88).lerp(DUSK,Math.max(0,1-Math.abs(sh)*4)*.5);col.multiplyScalar(1-.35*WX.rain).lerp(RAINC,.4*WX.rain*d);
+  scene.background.copy(col);scene.fog.color.copy(col);if(underwater){scene.fog.color.setRGB(.1*d,.3*d,.6*d);scene.background.copy(scene.fog.color);}{const kk=((.2+.8*d)+(1-(.2+.8*d))*VS.bright/100*.6)*(1-.3*WX.rain);mat.color.setScalar(kk);wmat.color.setScalar(kk);cloudMat.color.setScalar(.3+.7*d);}amb.intensity=.25+.65*d;sunL.intensity=.7*d;
   sunL.position.set(Math.cos(a),Math.max(sh,.1),.3);
   sun.position.set(Math.cos(a)*140,sh*140,30).add(camera.position);moon.position.set(-Math.cos(a)*140,-sh*140,-30).add(camera.position);
   sun.lookAt(camera.position);moon.lookAt(camera.position);
@@ -309,6 +341,26 @@ const SP=findSpawn(),p={x:SP.x,y:SP.y,z:SP.z,vx:0,vy:0,vz:0,w:.3,h:1.8,og:false}
  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const c=chunks.get(ck(pc+a,pz+b));for(let sy=0;sy<NS;sy++)if(wantSec(c,sy))buildSec(c,sy);}
  while(hit(p))p.y+=1;}
 
+// ---- weather: rain 1-3 min every few minutes; snow in cold biomes, no precipitation in deserts; darker sky, shorter fog, zombies do not burn in rain
+const WX={rain:0,target:0,t:50+Math.random()*80},RN=700,rdx=new Float32Array(RN),rdy=new Float32Array(RN),rdz=new Float32Array(RN),rdg=new Float32Array(RN),rpos=new Float32Array(RN*6);
+const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute('position',new THREE.BufferAttribute(rpos,3));
+const rainMat=new THREE.LineBasicMaterial({color:0xaec6ff,transparent:true,opacity:.55,fog:false,depthWrite:false}),rainObj=new THREE.LineSegments(rainGeo,rainMat);rainObj.frustumCulled=false;rainObj.visible=false;scene.add(rainObj);
+function respawnDrop(i){rdx[i]=p.x+(Math.random()-.5)*30;rdz[i]=p.z+(Math.random()-.5)*30;rdy[i]=p.y+2+Math.random()*18;rdg[i]=heightAt(Math.floor(rdx[i]),Math.floor(rdz[i]))+1;}
+for(let i=0;i<RN;i++)respawnDrop(i);
+function weatherStep(dt){
+  WX.t-=dt;if(WX.t<=0){WX.target=WX.target?0:1;WX.t=WX.target?60+Math.random()*120:120+Math.random()*240;}
+  WX.rain+=(WX.target-WX.rain)*Math.min(1,dt*.25);if(Math.abs(WX.target-WX.rain)<.01)WX.rain=WX.target;
+  const bi=biome(Math.floor(p.x),Math.floor(p.z)),kind=bi==='desert'?0:bi==='snow'?2:1,amt=WX.rain*(kind?1:0);
+  $('wx').textContent=WX.rain<.05?'Clear':kind===0?'Dry (desert)':kind===2?'Snow':'Rain';
+  rainObj.visible=amt>.02&&!underwater&&!buried&&!covered(p);if(!rainObj.visible)return;
+  rainMat.color.setHex(kind===2?0xffffff:0xaec6ff);rainMat.opacity=kind===2?.9:.55;
+  const n=Math.floor(RN*amt),sp=kind===2?3.5:20,len=kind===2?.14:.7;
+  for(let i=0;i<RN;i++){const o=i*6;
+    if(i>=n){rpos[o]=rpos[o+3]=p.x;rpos[o+1]=rpos[o+4]=-100;rpos[o+2]=rpos[o+5]=p.z;continue;}
+    rdy[i]-=sp*dt;if(kind===2)rdx[i]+=Math.sin(rdy[i]*1.7+i)*dt*.6;
+    if(rdy[i]<rdg[i]||Math.abs(rdx[i]-p.x)>16||Math.abs(rdz[i]-p.z)>16||rdy[i]>p.y+30)respawnDrop(i);
+    rpos[o]=rdx[i];rpos[o+1]=rdy[i];rpos[o+2]=rdz[i];rpos[o+3]=rdx[i]+(kind===2?0:.04);rpos[o+4]=rdy[i]+len;rpos[o+5]=rdz[i]+(kind===2?0:.02);}
+  rainGeo.attributes.position.needsUpdate=true;}
 // ---- hands: arm pivots at the shoulder (below screen) so it never detaches; offhand shows only the item
 function mkHand(arm){const g=new THREE.Group();let a=null;
   if(arm){a=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,1),new THREE.MeshLambertMaterial({color:0xc98c5c}));a.position.z=-.5;g.add(a);}
@@ -345,7 +397,7 @@ function updPlayer(clk,moving){PL.g.visible=cam>0;if(!cam)return;
 // ---- inventory: 0-8 hotbar, 36 offhand (no backpack: storage is for chests); survival uses stack counts
 const slots=new Array(52).fill(0),cnt=new Array(52).fill(0);if(!SURV)[1,2,3,4,5,6,7].forEach((b,i)=>{slots[i]=b;cnt[i]=64;});
 let sel=0,fly=false,inv=false,cursor=0,curN=0,cam=0;const ALL=[1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,17,18,100,101,102,103,104,105,106,107];
-function icon(id,held){const i=document.createElement('i');if(id>=100){const cv=itemCanvas(id===118?'118:'+(held?bow.st:0):id);cv.u=cv.u||cv.toDataURL();i.style.backgroundImage=`url(${cv.u})`;i.style.backgroundSize='32px 32px';return i;}i.style.backgroundImage=`url(${atlasURL})`;i.style.backgroundSize='4096px 32px';i.style.backgroundPosition=`-${BT[id][2]*32}px 0`;return i;}
+function icon(id,held){const i=document.createElement('i');if(id>=100){const cv=itemCanvas(id===118?'118:'+(held?bow.st:0):id);cv.u=cv.u||cv.toDataURL();i.style.backgroundImage=`url(${cv.u})`;i.style.backgroundSize='32px 32px';return i;}i.style.backgroundImage=`url(${atlasURL})`;i.style.backgroundSize='512px 256px';i.style.backgroundPosition=`-${(BT[id][2]%16)*32}px -${(BT[id][2]>>4)*32}px`;return i;}
 const cur=document.createElement('div');cur.id='cursor';document.body.appendChild(cur);
 addEventListener('mousemove',e=>{cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';});
 const nTag=n=>{const e=document.createElement('span');e.className='n';e.textContent=n;return e;};
@@ -362,7 +414,7 @@ function addItem(id,n){if(id===5||id===B.slog||id===B.blog)adv('wood');if(id===1
 // ---- crafting (shaped recipes, matched anywhere in the grid)
 const R0=[[['W'],{W:5},7,4],[['P','P'],{P:7},100,4],[['PP','PP'],{P:7},17,1],[['P P','PPP'],{P:7},107,1],[['LLL','PPP'],{L:18,P:7},16,1],
  [[' SL','S L',' SL'],{S:100,L:115},118,1],[['F','S'],{F:116,S:100},117,4],
- [['CC','CC'],{C:9},12,4],[['AA','AA'],{A:4},13,1],[['III','III','III'],{I:112},B.ibk,1],[['GGG','GGG','GGG'],{G:113},B.gbk,1],[['DDD','DDD','DDD'],{D:114},B.dbk,1]],RC=[];
+ [['PP','PP','PP'],{P:7},97,3],[['CC','CC'],{C:9},12,4],[['AA','AA'],{A:4},13,1],[['III','III','III'],{I:112},B.ibk,1],[['GGG','GGG','GGG'],{G:113},B.gbk,1],[['DDD','DDD','DDD'],{D:114},B.dbk,1]],RC=[];
 const MATK=[7,9,113,112,114],MATCH=['P','C','G','I','D'],TOOLP=[['X','S','S'],['XX',' S',' S'],['XX','XS',' S'],['XXX',' S ',' S '],['X','X','S']];
 for(let t=0;t<5;t++)for(let m=0;m<5;m++)R0.push([TOOLP[t].map(r=>r.replace(/X/g,MATCH[m])),{[MATCH[m]]:MATK[m],S:100},120+t*5+m,1]);
 for(const [pt,k,id,n] of R0)RC.push([pt,k,id,n],[pt.map(r=>[...r].reverse().join('')),k,id,n]);
@@ -531,7 +583,7 @@ for(let i=0;i<4;i++){mkSlot($('armor'),-1,'dead');mkSlot($('g2'),37+i);}
 mkSlot($('outs'),41,'out');mkSlot($('offh'),36);mkSlot($('hotbar'),36,'off');for(let i=0;i<9;i++)mkSlot($('g3'),42+i);mkSlot($('outs3'),51,'out');for(let i=9;i<36;i++){mkSlot($('store'),i);mkSlot($('store2'),i);}
 for(let i=0;i<9;i++){mkSlot($('hrow0'),i,'hb');mkSlot($('hrow1'),i,'hb');mkSlot($('hrow2'),i,'hb');mkSlot($('hotbar'),i,'hb');}
 // creative inventory: category tabs + scrolling block grid + hotbar; bottom button switches to the survival layout
-const CATS=[['Building Blocks',12,[7,9,11,12,15,13,10,3,17,16].concat(CAT[0])],['Natural Blocks',1,[1,2,3,4,5,6,14,10].concat(CAT[1],[99])],['Colored Blocks',B.wOrange||19,[18].concat(CAT[2])],['Tools & Items',138,[100,111,112,113,114,115,116,117,118,107].concat([...Array(25)].map((_,i)=>120+i))],['Food',110,[108,109,110]]];
+const CATS=[['Building Blocks',12,[7,9,11,12,15,13,10,3,17,16,97].concat(CAT[0])],['Natural Blocks',1,[1,2,3,4,5,6,14,10].concat(CAT[1],[99])],['Colored Blocks',B.wOrange||19,[18].concat(CAT[2])],['Tools & Items',138,[100,111,112,113,114,115,116,117,118,107].concat([...Array(25)].map((_,i)=>120+i))],['Food',110,[108,109,110]]];
 function showWin(k){['w0','w1','w2'].forEach((id,n)=>$(id).style.display=n===k?'':'none');}
 function fillPal(k){const [name,,list]=CATS[k];$('palTitle').textContent=name;$('pal').innerHTML='';
   list.forEach(id=>{const s=document.createElement('div');s.className='slot';s.title=NAMES[id]||ITEMS[id];s.appendChild(icon(id));
@@ -608,7 +660,7 @@ function raycast(o,d,max){
   let x=Math.floor(o.x),y=Math.floor(o.y),z=Math.floor(o.z),n=[0,0,0],t=0;
   const sx=Math.sign(d.x),sy=Math.sign(d.y),sz=Math.sign(d.z),dx=d.x?Math.abs(1/d.x):Infinity,dy=d.y?Math.abs(1/d.y):Infinity,dz=d.z?Math.abs(1/d.z):Infinity;
   let tx=d.x>0?(x+1-o.x)*dx:(o.x-x)*dx,ty=d.y>0?(y+1-o.y)*dy:(o.y-y)*dy,tz=d.z>0?(z+1-o.z)*dz:(o.z-z)*dz;
-  while(t<=max){if(y>=0&&y<H&&solid(x,y,z))return{x,y,z,n,t};
+  while(t<=max){if(y>=0&&y<H&&(solid(x,y,z)||get(x,y,z)===DOORO))return{x,y,z,n,t};
     if(tx<ty&&tx<tz){x+=sx;t=tx;tx+=dx;n=[-sx,0,0];}else if(ty<tz){y+=sy;t=ty;ty+=dy;n=[0,-sy,0];}else{z+=sz;t=tz;tz+=dz;n=[0,0,-sz];}}
   return null;}
 const box=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004,1.004,1.004)),new THREE.LineBasicMaterial({color:0}));box.visible=false;scene.add(box);
@@ -674,6 +726,15 @@ const mkCreeper=(x,y,z)=>mkMon('creeper',x,y,z,10,.3,1.6,bx=>{const c=0x4fa04a;b
 const mkSpider=(x,y,z)=>mkMon('spider',x,y,z,8,.5,.8,bx=>{bx(.7,.45,.9,0x3b2f2f,0,.45,.3);bx(.5,.4,.5,0x2c2424,0,.45,-.45);bx(.08,.08,.02,0xff2020,-.12,.5,-.71);bx(.08,.08,.02,0xff2020,.12,.5,-.71);
   const sl=[];for(let i=0;i<4;i++)for(const sd of [-1,1]){const l=bx(.9,.07,.07,0x1f1a1a,sd*.65,.4,-.3+i*.28);l.userData.b=sd*(.3-i*.05);l.rotation.z=l.userData.b;sl.push(l);}
   return{sl};});
+const popd=new Set();
+const mkVillager=(x,y,z)=>mkMon('villager',x,y,z,8,.3,1.8,bx=>{bx(.6,1,.4,0x6b4a2e,0,1,0);bx(.5,.5,.5,0xc9906a,0,1.75,0);bx(.12,.22,.12,0xb07a58,0,1.7,-.3);bx(.12,.08,.02,0x2a5a2a,-.12,1.8,-.26);bx(.12,.08,.02,0x2a5a2a,.12,1.8,-.26);
+  bx(.7,.2,.25,0x8a5a38,0,1.25,-.22);return{legs:[bx(.22,.5,.22,0x3b2a1a,.14,.5,0,1),bx(.22,.5,.22,0x3b2a1a,-.14,.5,0,1)]};});
+function spawnVillager(x,y,z,hx,hz,key){mkVillager(x,y,z);const m=mobs[mobs.length-1];m.hostile=false;m.home={x:hx,z:hz};m.homeKey=key;}
+function populateVillages(){const pcx=Math.floor(p.x)>>4,pcz=Math.floor(p.z)>>4;
+  for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++){const cx=pcx+a,cz=pcz+b,key=ck(cx,cz);if(popd.has(key)||!chunks.has(key))continue;const v=village(cx,cz);if(!v)continue;popd.add(key);
+    if(v.center){for(const [lx,lz] of [[3,7],[12,7]]){const x=cx*CS+lx,z=cz*CS+lz,y=heightAt(x,z)+1;if(!solid(x,y,z)&&!solid(x,y+1,z))spawnVillager(x+.5,y+.01,z+.5,cx*CS+7.5,cz*CS+7.5,key);}}
+    else{const {h,hb,ok}=houseBase(cx,cz);if(!ok)continue;for(let k=0,n=Math.random()<.5?2:1;k<n;k++)spawnVillager(cx*CS+h.ox+(h.w>>1)+.5+(k?.6:0),hb+1.01,cz*CS+h.oz+(h.d>>1)+.5,cx*CS+h.ox+h.w/2,cz*CS+h.oz+h.d/2,key);}}}
+function toggleDoor(x,y,z){const b=get(x,y,z),nb=b===DOOR?DOORO:DOOR;setBlock(x,y,z,nb);for(const dy of [1,-1]){const o=get(x,y+dy,z);if(o===DOOR||o===DOORO){setBlock(x,y+dy,z,nb);break;}}}
 function mkMonster(x,y,z){const r=Math.random();if(r<.4)mkZombie(x,y,z);else if(r<.65)mkSkeleton(x,y,z);else if(r<.85)mkCreeper(x,y,z);else mkSpider(x,y,z);}
 function los(m){const o=new THREE.Vector3(m.x,m.y+1.4,m.z),d=new THREE.Vector3(p.x,p.y+1.4,p.z).sub(o),L=d.length();if(L<.1)return true;d.divideScalar(L);return !raycast(o,d,L);}
 function covered(m){const x=Math.floor(m.x),z=Math.floor(m.z);for(let y=Math.floor(m.y+m.h)+1;y<Math.min(H,Math.floor(m.y)+30);y++)if(solid(x,y,z))return true;return false;}
@@ -709,7 +770,7 @@ function stepFx(dt){
     r.life-=dt;if(r.life<=0)dead=true;
     if(dead){scene.remove(r.a);arrows.splice(i,1);}}}
 function hostileAI(m,dt){
-  const dx=p.x-m.x,dz=p.z-m.z,dd=Math.hypot(dx,dz)||1,day=daylight>.5,night=daylight<.5,burner=m.type==='zombie'||m.type==='skeleton';
+  const dx=p.x-m.x,dz=p.z-m.z,dd=Math.hypot(dx,dz)||1,day=daylight>.5&&WX.rain<.3,night=daylight<.5,burner=m.type==='zombie'||m.type==='skeleton';
   m.cd-=dt;m.prov=(m.prov||0)-dt;m.back=false;m.spd=2.3;
   const sees=SURV&&dd<(night?24:16)&&los(m),exposed=!covered(m)&&!wetM(m),burning=burner&&day&&exposed;
   if(burning){m.bt=(m.bt||0)-dt;if(m.bt<=0){m.bt=1;m.hp-=1;if(m.hp<=0){scene.remove(m.g);mobs.splice(mobs.indexOf(m),1);return;}}
@@ -733,6 +794,7 @@ function hostileAI(m,dt){
   if(m.type==='spider')m.sl.forEach((l,i)=>l.rotation.z=l.userData.b+Math.sin(clk*(m.walk?12:2)+i)*.3);}
 function updMob(m,dt,clk){
   m.t-=dt;if(m.t<0){m.walk=Math.random()<.6;m.yaw+=Math.random()*3-1.5;m.t=1+Math.random()*3;}
+  if(m.home&&Math.hypot(m.home.x-m.x,m.home.z-m.z)>12){m.yaw=Math.atan2(-(m.home.x-m.x),-(m.home.z-m.z));m.walk=true;m.t=1;}
   if(m.hostile)hostileAI(m,dt);
   if(m.fear>0){m.fear-=dt;m.walk=true;m.yaw=Math.atan2(-(m.x-p.x),-(m.z-p.z));m.t=.5;}
   const sp=m.fear>0?3.6:(m.chase?(m.spd||2.3):(m.walk?1.3:0));if(m.kb>0)m.kb-=dt;else{const bk=m.back?-1:1;m.vx=-Math.sin(m.yaw)*sp*bk;m.vz=-Math.cos(m.yaw)*sp*bk;}
@@ -760,14 +822,16 @@ addEventListener('mousedown',e=>{if(!locked||riding)return;const id=slots[sel];
     for(const b of boats){const t=rayMob(b,eye,dirV);if(t>=0&&t<4&&(!target||t<target.t)){riding=b;adv('boat');toast('Riding boat: W/S move, A/D steer, Shift to leave');return;}}
     if(target){const tb=get(target.x,target.y,target.z);
       if(tb===TABLE){toggleInv(2);return;}
+      if(tb===DOOR||tb===DOORO){toggleDoor(target.x,target.y,target.z);return;}
       if(tb===BED){if(daylight<.4){dayT=.25;SP.x=target.x+.5;SP.y=target.y+1.01;SP.z=target.z+.5;adv('sleep');toast('Good morning! Spawn point set');}else toast('You can only sleep at night');return;}}
+    for(const m of mobs){if(m.type==='villager'){const t=rayMob(m,eye,dirV);if(t>=0&&t<3.5&&(!target||t<target.t)){toast(['Hrmm.','Hmm!','Hrrm?'][(Math.random()*3)|0]);return;}}}
     if(id===118){startDraw();return;}
     if(FOOD[id]&&SURV&&hunger<20){hunger=Math.min(20,hunger+FOOD[id]);use1();drawHunger();return;}
     if(id===107){const w=waterHit();if(w){mkBoat(w.x,w.z);use1();swing();}return;}
     if(target&&id&&id<100){
       const x=target.x+target.n[0],y=target.y+target.n[1],z=target.z+target.n[2];
       const ov=x+1>p.x-p.w&&x<p.x+p.w&&y+1>p.y&&y<p.y+p.h&&z+1>p.z-p.w&&z<p.z+p.w;
-      if(!ov&&y<H&&!solid(x,y,z)){setBlock(x,y,z,id);stats.placed++;use1();swing();}}}});
+      if(!ov&&y<H&&!solid(x,y,z)){setBlock(x,y,z,id);if(id===DOOR&&y+1<H&&!solid(x,y+1,z))setBlock(x,y+1,z,DOOR);stats.placed++;use1();swing();}}}});
 addEventListener('mouseup',e=>{if(e.button===0){mining=false;prog=0;mk='';}if(e.button===2&&bow.on)shootBow();});
 
 // ---- main loop
@@ -814,13 +878,13 @@ function loop(now){requestAnimationFrame(loop);
   for(let i=parts.length-1;i>=0;i--){const m=parts[i],u=m.userData;u.life-=dt;u.v.y-=15*dt;m.position.addScaledVector(u.v,dt);
     if(u.life<=0){scene.remove(m);parts.splice(i,1);}}
   // mobs
-  mobT-=dt;if(mobT<=0){mobT=2;const pas=mobs.filter(m=>!m.hostile).length,zs=mobs.length-pas;
-    if(pas<8)spawnMob();if(SURV&&daylight<.4&&zs<ZCAP[DIFF])spawnZombie();
+  mobT-=dt;if(mobT<=0){mobT=2;const pas=mobs.filter(m=>!m.hostile&&m.type!=='villager').length,zs=mobs.filter(m=>m.hostile).length;
+    populateVillages();if(pas<8)spawnMob();if(SURV&&daylight<.4&&zs<ZCAP[DIFF])spawnZombie();
     if(SURV&&zs<ZCAP[DIFF]&&p.y<SEA-4&&covered(p))spawnCaveMob();
     }
-  for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if(Math.hypot(m.x-p.x,m.z-p.z)>60){scene.remove(m.g);mobs.splice(i,1);continue;}updMob(m,dt,clk);}
-  scene.fog.near=underwater?.1:CS*RD*.45;scene.fog.far=underwater?16:CS*RD-6;$('uw').style.display=underwater?'block':'none';
-  updSky(dt);animHands(dt,f||s,clk);updPlayer(clk,f||s);stepFx(dt);bowStep(dt);dropStep(dt);
+  for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if(Math.hypot(m.x-p.x,m.z-p.z)>60){if(m.homeKey)popd.delete(m.homeKey);scene.remove(m.g);mobs.splice(i,1);continue;}updMob(m,dt,clk);}
+  scene.fog.near=underwater?.1:CS*RD*.45*(1-.5*WX.rain);scene.fog.far=underwater?16:(CS*RD-6)*(1-.3*WX.rain);$('uw').style.display=underwater?'block':'none';
+  updSky(dt);animHands(dt,f||s,clk);updPlayer(clk,f||s);stepFx(dt);bowStep(dt);dropStep(dt);weatherStep(dt);
   if(SURV){hurtT-=dt;regen+=dt;airStep(dt);hacc+=dt*((f||s)?(keys.ControlLeft?3:1):.4);
     if(hacc>30){hacc=0;hunger=Math.max(0,hunger-1);drawHunger();}
     if(regen>4){regen=0;if(hunger>=18&&hp<20){hp++;hacc+=6;drawHearts();}else if(hunger<=0&&hp>(DIFF==='hard'?0:DIFF==='normal'?1:10))hurtP(1);}$('hurt').style.opacity=Math.max(0,hurtT*1.6);}
