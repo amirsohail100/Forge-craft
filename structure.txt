@@ -1,4 +1,4 @@
-ForgeCraft - structure (v1.4)
+ForgeCraft - structure (v1.5)
 index.html : title screen (Singleplayer > Create New World: seed, game mode, difficulty; Options > Video Settings; Quit)
 home.css   : title screen styling
 game.html  : game page (HUD, hotbar, inventories, crafting table, Game Menu, option panels, F3 debug screen)
@@ -20,4 +20,11 @@ v1.4 fixes:
 [x] structures much rarer and far apart (village at most one per 16x16 chunks, mineshaft networks one per 12x12, temples/igloos/ruins rare) and only on flat ground
 [x] ravines rare (only in some regions, tapering ends)
 [x] water: wading is slow (1.26 b/s even with Ctrl), holding W + Space can no longer lift you out of the water or run over it; swim mode (double-tap W) is the way to cross
+v1.5 done:
+[x] block textures are now 32x32 px (was 16x16): smooth seamless noise + fine grain, 16x8 atlas with 16px wrap padding (mipmaps never bleed)
+[x] biomes: 256-block jittered cells with a low-frequency climate, so no tiny desert/snow patches inside another biome (stray regions 600 -> ~5 per map)
+[x] weather: rain for 1-3 min every few minutes (snow in cold biomes, dry in deserts), darker sky, shorter fog, no zombie burning in rain; weather shown in F3 screen
+[x] villages: 4 house sizes, pyramid or gable roofs, random door side, different walls and roofs per biome; open wooden doors (right-click to open/close, craft 6 planks = 3 doors, palette in Building Blocks)
+[x] villagers walk around their house / the well, stay near home, respawn when you come back; right-click one to hear it
+[x] houses sit on a cobblestone foundation at the highest ground under them (no more buried houses, no dirt cube); too-steep plots stay empty; same for temples, igloos, ruins
 Not done yet: lava, water caves, furnace + smelting, tool durability, feather for arrows, stairs/slabs/glass
